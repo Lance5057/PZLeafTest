@@ -11,7 +11,7 @@ import zombie.world.DictionaryData;
 import zombie.world.EntityInfo;
 import zombie.world.ItemInfo;
 
-@Mixin({ DictionaryData.class })
+@Mixin(DictionaryData.class)
 public interface DictionaryDataAccessor {
 	@Accessor("itemIdToInfoMap")
 	public Map<Integer, ItemInfo> getItemIdToInfoMap();

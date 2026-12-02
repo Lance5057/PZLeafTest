@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,13 +16,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.lance5057.ExampleMod;
 import com.lance5057.mixin.accessors.DictionaryDataAccessor;
 import com.lance5057.mixin.accessors.DictionaryInfoAccessor;
+import com.lance5057.mixin.accessors.EntityInfoAccessor;
+import com.lance5057.mixin.accessors.ItemInfoAccessor;
 import com.lance5057.mixin.accessors.ScriptsDictionaryAccessor;
 import com.lance5057.mixin.accessors.StringDictionaryAccessor;
 
 import zombie.GameWindow;
+import zombie.scripting.ScriptManager;
 import zombie.world.DictionaryData;
+import zombie.world.DictionaryInfo;
 import zombie.world.EntityInfo;
 import zombie.world.ItemInfo;
+import zombie.world.WorldDictionaryException;
+import zombie.world.logger.Log;
+import zombie.world.logger.WorldDictionaryLogger;
 
 @Mixin(DictionaryData.class)
 public class DictionaryDataMixin {
@@ -44,7 +52,8 @@ public class DictionaryDataMixin {
 		ExampleMod.LOGGER.println("DictionaryData$getDictionaryMods!");
 		list.clear();
 
-		for (Entry<Integer, ItemInfo> entry : ((DictionaryDataAccessor)((DictionaryData)(Object)this)).getItemIdToInfoMap().entrySet()) {
+		for (Entry<Integer, ItemInfo> entry : ((DictionaryDataAccessor) ((DictionaryData) (Object) this))
+				.getItemIdToInfoMap().entrySet()) {
 			if (!list.contains(entry.getValue().getModID())) {
 				list.add(entry.getValue().getModID());
 			}
@@ -60,7 +69,8 @@ public class DictionaryDataMixin {
 			}
 		}
 
-		for (Entry<Integer, EntityInfo> entry : ((DictionaryDataAccessor)((DictionaryData)(Object)this)).getEntityIdToInfoMap().entrySet()) {
+		for (Entry<Integer, EntityInfo> entry : ((DictionaryDataAccessor) ((DictionaryData) (Object) this))
+				.getEntityIdToInfoMap().entrySet()) {
 			if (!list.contains(entry.getValue().getModID())) {
 				list.add(entry.getValue().getModID());
 			}
@@ -83,9 +93,9 @@ public class DictionaryDataMixin {
 	protected void loadFromByteBuffer(ByteBuffer bb, CallbackInfo ci) throws IOException {
 		ExampleMod.LOGGER.println("loadFromByteBuffer!");
 		int version = bb.getInt();
-		((DictionaryDataAccessor)((DictionaryData)(Object)this)).setNextInfoId(bb.getInt());
-		((DictionaryDataAccessor)((DictionaryData)(Object)this)).setMextObjectNameId(bb.get());
-		((DictionaryDataAccessor)((DictionaryData)(Object)this)).setNextSpriteNameId(bb.getInt());
+		((DictionaryDataAccessor) ((DictionaryData) (Object) this)).setNextInfoId(bb.getInt());
+		((DictionaryDataAccessor) ((DictionaryData) (Object) this)).setMextObjectNameId(bb.get());
+		((DictionaryDataAccessor) ((DictionaryData) (Object) this)).setNextSpriteNameId(bb.getInt());
 		List<String> modIDs = new ArrayList<>();
 		int modIDsLen = bb.getInt();
 
@@ -105,8 +115,10 @@ public class DictionaryDataMixin {
 		for (int i = 0; i < itemLen; i++) {
 			ItemInfo info = new ItemInfo();
 			((DictionaryInfoAccessor) info).invokeLoad(bb, version, modIDs, modules);
-			((DictionaryDataAccessor)((DictionaryData)(Object)this)).getItemIdToInfoMap().put((int)info.getRegistryID(), info);
-			((DictionaryDataAccessor)((DictionaryData)(Object)this)).getItemTypeToInfoMap().put(info.getFullType(), info);
+			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getItemIdToInfoMap()
+					.put((int) info.getRegistryID(), info);
+			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getItemTypeToInfoMap().put(info.getFullType(),
+					info);
 		}
 
 		int entityLen = bb.getInt();
@@ -114,8 +126,10 @@ public class DictionaryDataMixin {
 		for (int i = 0; i < entityLen; i++) {
 			EntityInfo info = new EntityInfo();
 			((DictionaryInfoAccessor) info).invokeLoad(bb, version, modIDs, modules);
-			((DictionaryDataAccessor)((DictionaryData)(Object)this)).getEntityIdToInfoMap().put((int)info.getRegistryID(), info);
-			((DictionaryDataAccessor)((DictionaryData)(Object)this)).getEntityTypeToInfoMap().put( info.getFullType(), info);
+			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getEntityIdToInfoMap()
+					.put((int) info.getRegistryID(), info);
+			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getEntityTypeToInfoMap().put(info.getFullType(),
+					info);
 		}
 
 		int objLen = bb.getInt();
@@ -123,8 +137,8 @@ public class DictionaryDataMixin {
 		for (int i = 0; i < objLen; i++) {
 			byte id = bb.get();
 			String name = GameWindow.ReadString(bb);
-			((DictionaryDataAccessor)((DictionaryData)(Object)this)).getObjectIdToNameMap().put(id, name);
-			((DictionaryDataAccessor)((DictionaryData)(Object)this)).getObjectNameToIdMap().put(name, id);
+			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getObjectIdToNameMap().put(id, name);
+			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getObjectNameToIdMap().put(name, id);
 		}
 
 		int sprLen = bb.getInt();
@@ -132,8 +146,8 @@ public class DictionaryDataMixin {
 		for (int i = 0; i < sprLen; i++) {
 			int id = bb.getInt();
 			String name = GameWindow.ReadString(bb);
-			((DictionaryDataAccessor)((DictionaryData)(Object)this)).getSpriteIdToNameMap().put(id, name);
-			((DictionaryDataAccessor)((DictionaryData)(Object)this)).getSpriteNameToIdMap().put(name, id);
+			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getSpriteIdToNameMap().put(id, name);
+			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getSpriteNameToIdMap().put(name, id);
 		}
 
 		StringDictionaryAccessor.invokeLoadFromByteBuffer(bb, version);
@@ -141,4 +155,118 @@ public class DictionaryDataMixin {
 //		StringDictionary.loadFromByteBuffer(bb, version);
 //		ScriptsDictionary.loadFromByteBuffer(bb, version);
 	}
+
+	@Inject(method = "parseInfoLoadList", at = @At("HEAD"), cancellable = true)
+	protected <T extends DictionaryInfo<?>> void parseInfoLoadList(Map<String, T> infoLoadList, CallbackInfo ci)
+			throws WorldDictionaryException {
+		DictionaryDataAccessor thisAccessor = ((DictionaryDataAccessor) ((DictionaryData) (Object) this));
+
+		for (Entry<String, T> entry : infoLoadList.entrySet()) {
+			DictionaryInfo<?> info = entry.getValue();
+
+			DictionaryInfo<?> stored;
+			if (info instanceof ItemInfo) {
+				stored = thisAccessor.getItemTypeToInfoMap().get(info.getFullType());
+			} else {
+				stored = thisAccessor.getEntityTypeToInfoMap().get(info.getFullType());
+			}
+
+			DictionaryInfoAccessor infoAccessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) info));
+
+			if (stored == null) {
+				if (!info.isObsolete()) {
+
+					if (thisAccessor.getNextInfoId() >= Integer.MAX_VALUE) {
+						throw new WorldDictionaryException("Max item ID value reached for WorldDictionary! > "
+								+ Integer.MAX_VALUE + " (Impressive!)");
+					}
+
+					infoAccessor.setRegistryIdAccessor(
+							((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getNextInfoId() + 1);
+					((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) info)).setIsLoadedAccessor(true);
+					if (info instanceof ItemInfo itemInfo) {
+						thisAccessor.getItemTypeToInfoMap().put(infoAccessor.getFullTypeAccessor(), itemInfo);
+						thisAccessor.getItemIdToInfoMap().put(infoAccessor.getRegistryIdAccessor(), itemInfo);
+					} else {
+						thisAccessor.getEntityTypeToInfoMap().put(infoAccessor.getFullTypeAccessor(),
+								(EntityInfo) info);
+						thisAccessor.getEntityIdToInfoMap().put(infoAccessor.getRegistryIdAccessor(),
+								(EntityInfo) info);
+					}
+
+					WorldDictionaryLogger.log(new Log.RegisterItem(info.copy()));
+				}
+			} else {
+				DictionaryInfoAccessor storedAccessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) stored));
+
+				if (storedAccessor.getRemovedAccessor() && !infoAccessor.getObsoleteAccessor()) {
+					storedAccessor.setRemovedAccessor(false);
+					WorldDictionaryLogger.log(new Log.ReinstateItem(stored.copy()));
+				}
+
+				if (!storedAccessor.getModIdAccessor().equals(infoAccessor.getModIdAccessor())) {
+					String oldID = storedAccessor.getModIdAccessor();
+					storedAccessor.setModIdAccessor(infoAccessor.getModIdAccessor());
+					storedAccessor.setIsModdedAccessor(!infoAccessor.getModIdAccessor().equals("pz-vanilla"));
+					WorldDictionaryLogger
+							.log(new Log.ModIDChangedItem(stored.copy(), oldID, storedAccessor.getModIdAccessor()));
+				}
+
+				if (infoAccessor.getObsoleteAccessor()
+						&& (!storedAccessor.getObsoleteAccessor() || !storedAccessor.getRemovedAccessor())) {
+					storedAccessor.setObsoleteAccessor(true);
+					storedAccessor.setRemovedAccessor(true);
+					WorldDictionaryLogger.log(new Log.ObsoleteItem(stored.copy()));
+				}
+
+				storedAccessor.setIsLoadedAccessor(true);
+			}
+		}
+	}
+	
+//	@Inject(method = "parseCurrentInfoSet", at = @At("HEAD"), cancellable = true)
+//	protected <T extends DictionaryInfo<?>> void parseCurrentInfoSet(Map<String, T> infoLoadList) throws WorldDictionaryException {
+//		for (Entry<String, T> entry : infoLoadList.entrySet()) {
+//			DictionaryInfo<?> info = entry.getValue();
+//			DictionaryInfoAccessor infoAccessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) info));
+//			boolean loggedRemoved = false;
+//			if (!infoAccessor.getIsLoadedAccessor()) {
+//				infoAccessor.setRemovedAccessor(true);
+//				WorldDictionaryLogger.log(new Log.RemovedItem(info.copy(), false));
+//				loggedRemoved = true;
+//			}
+//
+//			boolean registered = false;
+//			if (info instanceof ItemInfo itemInfo) {
+//				ItemInfoAccessor itemInfoAccessor = ((ItemInfoAccessor) ((ItemInfo) (Object) itemInfo));
+//				if (itemInfoAccessor.getScriptItemAccessor() == null) {
+//					itemInfoAccessor.setScriptItemAccessor(ScriptManager.instance.getSpecificItem(infoAccessor.getFullTypeAccessor()));
+//					((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) itemInfo)).setEntityScriptAccessor(itemInfoAccessor.getScriptItemAccessor());
+//				}
+//
+//				if (itemInfoAccessor.getScriptItemAccessor() != null) {
+//					itemInfoAccessor.getScriptItemAccessor().setRegistry_id(infoAccessor.getRegistryIdAccessor());
+//					registered = true;
+//				}
+//			} else {
+//				EntityInfo entityInfo = (EntityInfo)info;
+//				EntityInfoAccessor entityInfoAccessor = ((EntityInfoAccessor) ((EntityInfo) (Object) entityInfo));
+//				if (EntityInfoAccessor.entityScript == null) {
+//					EntityInfoAccessor.entityScript = ScriptManager.instance.getSpecificEntity(infoAccessor.fullType);
+//				}
+//
+//				if (EntityInfoAccessor.entityScript != null) {
+//					EntityInfoAccessor.entityScript.setRegistry_id(infoAccessor.registryId);
+//					registered = true;
+//				}
+//			}
+//
+//			if (!registered) {
+//				infoAccessor.removed = true;
+//				if (!loggedRemoved) {
+//					WorldDictionaryLogger.log(new Log.RemovedItem(infoAccessor.copy(), true));
+//				}
+//			}
+//		}
+//	}
 }

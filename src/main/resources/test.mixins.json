@@ -9,8 +9,10 @@
 		"accessors.StringDictionaryAccessor",
 		"accessors.ScriptsDictionaryAccessor",
 		"accessors.DictionaryInfoAccessor",
+		"accessors.DictionaryDataAccessor",
 		"accessors.EntityInfoAccessor",
-		"accessors.ItemInfoAccessor"
+		"accessors.ItemInfoAccessor",
+		"accessors.GameEntityScriptAccessor"
     ],
     "injectors": {
         "defaultRequire": 1
