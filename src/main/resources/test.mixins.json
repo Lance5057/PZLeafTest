@@ -5,7 +5,12 @@
 	"plugin": "com.lance5057.ConfigPlugin",
     "mixins": [
 		"DictionaryDataMixin",
-		"DictionaryInfoMixin"
+		"DictionaryInfoMixin",
+		"accessors.StringDictionaryAccessor",
+		"accessors.ScriptsDictionaryAccessor",
+		"accessors.DictionaryInfoAccessor",
+		"accessors.EntityInfoAccessor",
+		"accessors.ItemInfoAccessor"
     ],
     "injectors": {
         "defaultRequire": 1

@@ -3,7 +3,9 @@ package com.lance5057;
 import java.util.List;
 import java.util.Set;
 
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -54,6 +56,10 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 					f.signature = "Ljava/util/Map<Ljava/lang/Integer;Lzombie.world/EntityInfo;>;";
 					ExampleMod.LOGGER.println("DictionaryData:entityIdToInfoMap patched");
 				}
+				if (f.name.equals("nextInfoId")) {
+					f.desc = "I";
+					ExampleMod.LOGGER.println("DictionaryData:nextInfoId - short -> int");
+				}
 			}
 
 			for (MethodNode m : targetClass.methods) {
@@ -67,14 +73,32 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 					m.signature = "<T:Lzombie/world/DictionaryInfo<*>;>(Ljava/util/List<Ljava/lang/String;>;Ljava/util/Map<Ljava/lang/Integer;TT;>;)V";
 					ExampleMod.LOGGER.println("DictionaryData:getModuleList args patched");
 				}
+
+				for (AbstractInsnNode f : m.instructions) {
+					if (f instanceof FieldInsnNode node) {
+						if (node.name.equals("nextInfoId")) {
+							node.desc = "I";
+						}
+					}
+				}
 			}
 		}
-		
+
 		if (targetClassName.equals("zombie.world.DictionaryInfo")) {
 			for (FieldNode f : targetClass.fields) {
 				if (f.name.equals("registryId")) {
 					f.desc = "I";
 					ExampleMod.LOGGER.println("DictionaryInfo:registryId - short -> int");
+				}
+			}
+
+			for (MethodNode m : targetClass.methods) {
+				for (AbstractInsnNode f : m.instructions) {
+					if (f instanceof FieldInsnNode node) {
+						if (node.name.equals("registryId")) {
+							node.desc = "I";
+						}
+					}
 				}
 			}
 		}

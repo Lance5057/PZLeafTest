@@ -13,8 +13,8 @@ import zombie.world.WorldDictionary;
 @Mixin(WorldDictionary.class)
 public class WorldDictionaryMixin {
 
-	@Inject(method = "getItemInfoFromID", at = @At("HEAD"))
-	private static void getItemInfoFromID(short arg0, CallbackInfoReturnable<ItemInfo> cir) {
-		ExampleMod.LOGGER.println("WorldDictionary$getItemInfoFromID - " + arg0);
-	}
+//	@Inject(method = "getItemInfoFromID", at = @At("HEAD"))
+//	private static void getItemInfoFromID(short arg0, CallbackInfoReturnable<ItemInfo> cir) {
+//		ExampleMod.LOGGER.println("WorldDictionary$getItemInfoFromID - " + arg0);
+//	}
 }
