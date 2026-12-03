@@ -55,6 +55,37 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		if (targetClassName.equals("zombie.scripting.entity.GameEntityScript")) {
 			doGameEntityScript(targetClass);
 		}
+		
+		if (targetClassName.equals("zombie.world.WorldDictionary")) {
+			doWorldDictionary(targetClass);
+		}
+		
+		if (targetClassName.equals("zombie.inventory.InventoryItemFactory")) {
+			doInventoryItemFactory(targetClass);
+		}
+	}
+
+	private void doInventoryItemFactory(ClassNode targetClass) {
+		for (MethodNode m : targetClass.methods) {
+			if (m.name.equals("CreateItem"))
+			{
+				if (m.desc.equals("(S)Lzombie/inventory/InventoryItem;")) {
+					m.desc = "(I)Lzombie/inventory/InventoryItem;";
+					ExampleMod.LOGGER.println("InventoryItemFactory:CreateItem args patched");
+				}
+			}
+		}
+		
+	}
+
+	private void doWorldDictionary(ClassNode targetClass) {            
+		for (MethodNode m : targetClass.methods) {
+			if (m.name.equals("getItemInfoFromID"))
+				if (m.desc.equals("(S)Lzombie.world/ItemInfo;")) {
+					m.desc = "(I)Lzombie.world/ItemInfo;";
+					ExampleMod.LOGGER.println("WorldDictionary:getItemInfoFromID args patched");
+				}
+		}
 	}
 
 	private void doGameEntityScript(ClassNode targetClass) {
@@ -73,9 +104,7 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 					}
 				}
 			}
-		}
 
-		for (MethodNode m : targetClass.methods) {
 			if (m.name.equals("setRegistry_id"))
 				if (m.desc.equals("(S)V")) {
 					m.desc = "(I)V";
@@ -107,12 +136,12 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		for (FieldNode f : targetClass.fields) {
 			if (f.name.equals("itemIdToInfoMap")) {
 				f.desc = "Ljava/util/Map;";
-				f.signature = "Ljava/util/Map<Ljava/lang/Integer;Lzombie.world/ItemInfo;>;";
+				f.signature = "Ljava/util/Map<Ljava/lang/Integer;Lzombie/world/ItemInfo;>;";
 				ExampleMod.LOGGER.println("DictionaryData:itemIdToInfoMap patched");
 			}
 			if (f.name.equals("entityIdToInfoMap")) {
 				f.desc = "Ljava/util/Map;";
-				f.signature = "Ljava/util/Map<Ljava/lang/Integer;Lzombie.world/EntityInfo;>;";
+				f.signature = "Ljava/util/Map<Ljava/lang/Integer;Lzombie/world/EntityInfo;>;";
 				ExampleMod.LOGGER.println("DictionaryData:entityIdToInfoMap patched");
 			}
 			if (f.name.equals("nextInfoId")) {

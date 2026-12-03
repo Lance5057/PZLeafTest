@@ -12,7 +12,8 @@
 		"accessors.DictionaryDataAccessor",
 		"accessors.EntityInfoAccessor",
 		"accessors.ItemInfoAccessor",
-		"accessors.GameEntityScriptAccessor"
+		"accessors.GameEntityScriptAccessor",
+		"accessors.InventoryItemFactoryAccessor"
     ],
     "injectors": {
         "defaultRequire": 1

@@ -17,12 +17,14 @@ import com.lance5057.ExampleMod;
 import com.lance5057.mixin.accessors.DictionaryDataAccessor;
 import com.lance5057.mixin.accessors.DictionaryInfoAccessor;
 import com.lance5057.mixin.accessors.EntityInfoAccessor;
+import com.lance5057.mixin.accessors.GameEntityScriptAccessor;
 import com.lance5057.mixin.accessors.ItemInfoAccessor;
 import com.lance5057.mixin.accessors.ScriptsDictionaryAccessor;
 import com.lance5057.mixin.accessors.StringDictionaryAccessor;
 
 import zombie.GameWindow;
 import zombie.scripting.ScriptManager;
+import zombie.scripting.entity.GameEntityScript;
 import zombie.world.DictionaryData;
 import zombie.world.DictionaryInfo;
 import zombie.world.EntityInfo;
@@ -152,8 +154,8 @@ public class DictionaryDataMixin {
 
 		StringDictionaryAccessor.invokeLoadFromByteBuffer(bb, version);
 		ScriptsDictionaryAccessor.invokeLoadFromByteBuffer(bb, version);
-//		StringDictionary.loadFromByteBuffer(bb, version);
-//		ScriptsDictionary.loadFromByteBuffer(bb, version);
+
+		ci.cancel();
 	}
 
 	@Inject(method = "parseInfoLoadList", at = @At("HEAD"), cancellable = true)
@@ -222,51 +224,61 @@ public class DictionaryDataMixin {
 				storedAccessor.setIsLoadedAccessor(true);
 			}
 		}
+		
+		ci.cancel();
 	}
-	
-//	@Inject(method = "parseCurrentInfoSet", at = @At("HEAD"), cancellable = true)
-//	protected <T extends DictionaryInfo<?>> void parseCurrentInfoSet(Map<String, T> infoLoadList) throws WorldDictionaryException {
-//		for (Entry<String, T> entry : infoLoadList.entrySet()) {
-//			DictionaryInfo<?> info = entry.getValue();
-//			DictionaryInfoAccessor infoAccessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) info));
-//			boolean loggedRemoved = false;
-//			if (!infoAccessor.getIsLoadedAccessor()) {
-//				infoAccessor.setRemovedAccessor(true);
-//				WorldDictionaryLogger.log(new Log.RemovedItem(info.copy(), false));
-//				loggedRemoved = true;
-//			}
-//
-//			boolean registered = false;
-//			if (info instanceof ItemInfo itemInfo) {
-//				ItemInfoAccessor itemInfoAccessor = ((ItemInfoAccessor) ((ItemInfo) (Object) itemInfo));
-//				if (itemInfoAccessor.getScriptItemAccessor() == null) {
-//					itemInfoAccessor.setScriptItemAccessor(ScriptManager.instance.getSpecificItem(infoAccessor.getFullTypeAccessor()));
-//					((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) itemInfo)).setEntityScriptAccessor(itemInfoAccessor.getScriptItemAccessor());
-//				}
-//
-//				if (itemInfoAccessor.getScriptItemAccessor() != null) {
-//					itemInfoAccessor.getScriptItemAccessor().setRegistry_id(infoAccessor.getRegistryIdAccessor());
-//					registered = true;
-//				}
-//			} else {
-//				EntityInfo entityInfo = (EntityInfo)info;
+
+	@Inject(method = "parseCurrentInfoSet(Ljava/util/Map;)V", at = @At("HEAD"), cancellable = true)
+	protected <T extends DictionaryInfo<?>> void parseCurrentInfoSet(Map<String, T> infoLoadList, CallbackInfo ci)
+			throws WorldDictionaryException {
+		for (Entry<String, T> entry : infoLoadList.entrySet()) {
+			DictionaryInfo<?> info = entry.getValue();
+			DictionaryInfoAccessor infoAccessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) info));
+			boolean loggedRemoved = false;
+			if (!infoAccessor.getIsLoadedAccessor()) {
+				infoAccessor.setRemovedAccessor(true);
+				WorldDictionaryLogger.log(new Log.RemovedItem(info.copy(), false));
+				loggedRemoved = true;
+			}
+
+			boolean registered = false;
+			if (info instanceof ItemInfo itemInfo) {
+				ItemInfoAccessor itemInfoAccessor = ((ItemInfoAccessor) ((ItemInfo) (Object) itemInfo));
+				if (itemInfoAccessor.getScriptItemAccessor() == null) {
+					itemInfoAccessor.setScriptItemAccessor(
+							ScriptManager.instance.getSpecificItem(infoAccessor.getFullTypeAccessor()));
+					((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) itemInfo))
+							.setEntityScriptAccessor(itemInfoAccessor.getScriptItemAccessor());
+				}
+
+				if (itemInfoAccessor.getScriptItemAccessor() != null) {
+					((GameEntityScriptAccessor) ((GameEntityScript) (Object) itemInfoAccessor.getScriptItemAccessor()))
+							.invokeSetRegistry_id(infoAccessor.getRegistryIdAccessor());
+					registered = true;
+				}
+			} else {
+				EntityInfo entityInfo = (EntityInfo) info;
 //				EntityInfoAccessor entityInfoAccessor = ((EntityInfoAccessor) ((EntityInfo) (Object) entityInfo));
-//				if (EntityInfoAccessor.entityScript == null) {
-//					EntityInfoAccessor.entityScript = ScriptManager.instance.getSpecificEntity(infoAccessor.fullType);
-//				}
-//
-//				if (EntityInfoAccessor.entityScript != null) {
-//					EntityInfoAccessor.entityScript.setRegistry_id(infoAccessor.registryId);
-//					registered = true;
-//				}
-//			}
-//
-//			if (!registered) {
-//				infoAccessor.removed = true;
-//				if (!loggedRemoved) {
-//					WorldDictionaryLogger.log(new Log.RemovedItem(infoAccessor.copy(), true));
-//				}
-//			}
-//		}
-//	}
+				if (infoAccessor.getEntityScriptAccessor() == null) {
+					infoAccessor.setEntityScriptAccessor(
+							ScriptManager.instance.getSpecificEntity(infoAccessor.getFullTypeAccessor()));
+				}
+
+				if (infoAccessor.getEntityScriptAccessor() != null) {
+					((GameEntityScriptAccessor) ((GameEntityScript) (Object) info.getGameEntityScript()))
+							.invokeSetRegistry_id(infoAccessor.getRegistryIdAccessor());
+					registered = true;
+				}
+			}
+
+			if (!registered) {
+				infoAccessor.setRemovedAccessor(true);
+				if (!loggedRemoved) {
+					WorldDictionaryLogger.log(new Log.RemovedItem(info.copy(), true));
+				}
+			}
+		}
+		
+		ci.cancel();
+	}
 }
