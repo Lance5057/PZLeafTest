@@ -11,6 +11,8 @@ import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
+import zombie.world.ItemInfo;
+
 public class ConfigPlugin implements IMixinConfigPlugin {
 
 	@Override
@@ -55,11 +57,11 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		if (targetClassName.equals("zombie.scripting.entity.GameEntityScript")) {
 			doGameEntityScript(targetClass);
 		}
-		
+
 		if (targetClassName.equals("zombie.world.WorldDictionary")) {
 			doWorldDictionary(targetClass);
 		}
-		
+
 		if (targetClassName.equals("zombie.inventory.InventoryItemFactory")) {
 			doInventoryItemFactory(targetClass);
 		}
@@ -67,24 +69,58 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 
 	private void doInventoryItemFactory(ClassNode targetClass) {
 		for (MethodNode m : targetClass.methods) {
-			if (m.name.equals("CreateItem"))
-			{
+			if (m.name.equals("CreateItem")) {
 				if (m.desc.equals("(S)Lzombie/inventory/InventoryItem;")) {
 					m.desc = "(I)Lzombie/inventory/InventoryItem;";
 					ExampleMod.LOGGER.println("InventoryItemFactory:CreateItem args patched");
 				}
 			}
+
 		}
-		
+
 	}
 
-	private void doWorldDictionary(ClassNode targetClass) {            
+	private void doWorldDictionary(ClassNode targetClass) {
 		for (MethodNode m : targetClass.methods) {
 			if (m.name.equals("getItemInfoFromID"))
 				if (m.desc.equals("(S)Lzombie.world/ItemInfo;")) {
 					m.desc = "(I)Lzombie.world/ItemInfo;";
 					ExampleMod.LOGGER.println("WorldDictionary:getItemInfoFromID args patched");
 				}
+			
+			if (m.name.equals("getItemRegistryID"))
+				if (m.desc.equals("(Ljava/lang/String;)S")) {
+					m.desc = "(Ljava/lang/String;)I";
+					ExampleMod.LOGGER.println("WorldDictionary:getItemRegistryID args patched");
+				}
+			
+			if (m.name.equals("getItemTypeFromID"))
+				if (m.desc.equals("(S)Ljava/lang/String;")) {
+					m.desc = "(I)Ljava/lang/String;";
+					ExampleMod.LOGGER.println("WorldDictionary:getItemTypeFromID args patched");
+				}
+
+			if (m.name.equals("getItemTypeDebugString"))
+				if (m.desc.equals("(S)Ljava/lang/String;")) {
+					m.desc = "(I)Ljava/lang/String;";
+					ExampleMod.LOGGER.println("WorldDictionary:getItemTypeDebugString args patched");
+				}
+		
+//		public static EntityInfo getEntityInfoFromID(short registeryID) {
+//			return data.getEntityInfoFromID(registeryID);
+//		}
+//
+//		public static short getEntityRegistryID(String fullType) {
+//			return data.getEntityRegistryID(fullType);
+//		}
+//
+//		public static String getEntityTypeFromID(short id) {
+//			return data.getEntityTypeFromID(id);
+//		}
+//
+//		public static String getEntityTypeDebugString(short id) {
+//			return data.getEntityTypeDebugString(id);
+//		}
 		}
 	}
 
