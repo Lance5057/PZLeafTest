@@ -6,6 +6,8 @@
     "mixins": [
 		"DictionaryDataMixin",
 		"DictionaryInfoMixin",
+		"InventoryItemMixin",
+		"InventoryItemFactoryMixin",
 		"accessors.StringDictionaryAccessor",
 		"accessors.ScriptsDictionaryAccessor",
 		"accessors.DictionaryInfoAccessor",

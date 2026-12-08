@@ -6,7 +6,7 @@ import java.nio.ByteBuffer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.lance5057.mixin.accessors.InventoryItemFactoryAccessor;
 import com.lance5057.mixin.accessors.WorldDictionaryAccessor;
@@ -15,13 +15,12 @@ import zombie.core.Core;
 import zombie.core.logger.ExceptionLogger;
 import zombie.debug.DebugLog;
 import zombie.inventory.InventoryItem;
-import zombie.world.WorldDictionary;
 
 @Mixin(InventoryItem.class)
 public class InventoryItemMixin {
-	@Inject(method = "loadItem", at = @At("HEAD"), cancellable = true)
-	public static InventoryItem loadItem(ByteBuffer input, int worldVersion, boolean doSaveTypeCheck, InventoryItem i,
-			CallbackInfo ci) throws IOException {
+	@Inject(method = "loadItem(Ljava/nio/ByteBuffer;IZLzombie/inventory/InventoryItem;)Lzombie/inventory/InventoryItem;", at = @At("HEAD"), cancellable = true)
+	private static void loadItem(ByteBuffer input, int worldVersion, boolean doSaveTypeCheck, InventoryItem i,
+			CallbackInfoReturnable<InventoryItem> ci) throws IOException {
 		int dataLen = input.getInt();
 		if (dataLen > 0 && dataLen <= input.remaining()) {
 			int position = input.position();
@@ -54,7 +53,7 @@ public class InventoryItemMixin {
 					}
 				}
 
-				return item;
+				ci.setReturnValue(item);
 			} else {
 				if (input.position() >= position + dataLen) {
 					if (input.position() >= position + dataLen) {
@@ -71,8 +70,8 @@ public class InventoryItemMixin {
 					DebugLog.log("InventoryItem.loadItem() item == null, skipped bytes. itemtype: "
 							+ WorldDictionaryAccessor.getItemTypeDebugStringInvoker(registryID));
 				}
-
-				return null;
+				ci.setReturnValue(null);
+//				return null;
 			}
 		} else {
 			throw new IOException("InventoryItem.loadItem() invalid item data length: " + dataLen);
