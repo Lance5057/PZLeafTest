@@ -7,11 +7,10 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
-
-import zombie.world.ItemInfo;
 
 public class ConfigPlugin implements IMixinConfigPlugin {
 
@@ -72,6 +71,13 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 			if (m.name.equals("CreateItem")) {
 				if (m.desc.equals("(S)Lzombie/inventory/InventoryItem;")) {
 					m.desc = "(I)Lzombie/inventory/InventoryItem;";
+					
+//					for (AbstractInsnNode f : m.instructions) {
+//						if (f instanceof MethodInsnNode me) {
+//							me.desc = "(I)Lzombie/inventory/InventoryItem;";
+//						}
+//					}
+					
 					ExampleMod.LOGGER.println("InventoryItemFactory:CreateItem args patched");
 				}
 			}
@@ -83,29 +89,56 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 	private void doWorldDictionary(ClassNode targetClass) {
 		for (MethodNode m : targetClass.methods) {
 			if (m.name.equals("getItemInfoFromID"))
-				if (m.desc.equals("(S)Lzombie.world/ItemInfo;")) {
-					m.desc = "(I)Lzombie.world/ItemInfo;";
+				if (m.desc.equals("(S)Lzombie/world/ItemInfo;")) {
+					m.desc = "(I)Lzombie/world/ItemInfo;";
+
+					for (AbstractInsnNode f : m.instructions) {
+						if (f instanceof MethodInsnNode me) {
+							me.desc = "(I)Lzombie/world/ItemInfo;";
+						}
+					}
 					ExampleMod.LOGGER.println("WorldDictionary:getItemInfoFromID args patched");
 				}
-			
+
 			if (m.name.equals("getItemRegistryID"))
 				if (m.desc.equals("(Ljava/lang/String;)S")) {
 					m.desc = "(Ljava/lang/String;)I";
+
+					for (AbstractInsnNode f : m.instructions) {
+						if (f instanceof MethodInsnNode me) {
+							me.desc = "(Ljava/lang/String;)I";
+						}
+					}
+
 					ExampleMod.LOGGER.println("WorldDictionary:getItemRegistryID args patched");
 				}
-			
+
 			if (m.name.equals("getItemTypeFromID"))
 				if (m.desc.equals("(S)Ljava/lang/String;")) {
 					m.desc = "(I)Ljava/lang/String;";
+
+					for (AbstractInsnNode f : m.instructions) {
+						if (f instanceof MethodInsnNode me) {
+							me.desc = "(I)Ljava/lang/String;";
+						}
+					}
+
 					ExampleMod.LOGGER.println("WorldDictionary:getItemTypeFromID args patched");
 				}
 
 			if (m.name.equals("getItemTypeDebugString"))
 				if (m.desc.equals("(S)Ljava/lang/String;")) {
 					m.desc = "(I)Ljava/lang/String;";
+
+					for (AbstractInsnNode f : m.instructions) {
+						if (f instanceof MethodInsnNode me) {
+							me.desc = "(I)Ljava/lang/String;";
+						}
+					}
+
 					ExampleMod.LOGGER.println("WorldDictionary:getItemTypeDebugString args patched");
 				}
-		
+
 //		public static EntityInfo getEntityInfoFromID(short registeryID) {
 //			return data.getEntityInfoFromID(registeryID);
 //		}
@@ -189,14 +222,35 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		for (MethodNode m : targetClass.methods) {
 			if (m.name.equals("getItemInfoFromID") && m.desc.equals("(S)Lzombie/world/ItemInfo;")) {
 				m.desc = "(I)Lzombie/world/ItemInfo;";
+
+				for (AbstractInsnNode f : m.instructions) {
+					if (f instanceof MethodInsnNode me) {
+						if (me.desc.equals("(S)Lzombie/world/ItemInfo;"))
+							me.desc = "(I)Lzombie/world/ItemInfo;";
+					}
+				}
+
 				ExampleMod.LOGGER.println("DictionaryData:getItemInfoFromID return type patched");
 			}
 
 			if (m.name.equals("getModuleList") && m.desc.equals("(Ljava/util/List;Ljava/util/Map;)V")) {
 				m.desc = "(Ljava/util/List;Ljava/util/Map;)V";
 				m.signature = "<T:Lzombie/world/DictionaryInfo<*>;>(Ljava/util/List<Ljava/lang/String;>;Ljava/util/Map<Ljava/lang/Integer;TT;>;)V";
+
+//				for (AbstractInsnNode f : m.instructions) {
+//					if (f instanceof MethodInsnNode me) {
+//						me.desc = "(Ljava/util/List;Ljava/util/Map;)V";
+//					}
+//				}
+
 				ExampleMod.LOGGER.println("DictionaryData:getModuleList args patched");
 			}
+			
+			if(m.name.equals("getItemTypeDebugString"))
+			{
+				m.desc = "(I)Ljava/lang/String;";
+			}
+//			String getItemTypeDebugString(short id)
 
 			for (AbstractInsnNode f : m.instructions) {
 				if (f instanceof FieldInsnNode node) {

@@ -16,7 +16,7 @@ public interface InventoryItemFactoryAccessor {
 
 	@Mutable
 	@Invoker("createItemInternal")
-	public static InventoryItem createItemInternal(String itemType, float useDelta, boolean moduleDefaultsToBase,
+	public static InventoryItem createItemInternalInvoker(String itemType, float useDelta, boolean moduleDefaultsToBase,
 			boolean isFirstTimeCreated) {
 		throw new AssertionError();
 	}

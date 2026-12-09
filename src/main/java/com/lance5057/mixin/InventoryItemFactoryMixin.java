@@ -5,6 +5,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.lance5057.ExampleMod;
 import com.lance5057.mixin.accessors.InventoryItemFactoryAccessor;
 import com.lance5057.mixin.accessors.WorldDictionaryAccessor;
 
@@ -17,13 +18,15 @@ import zombie.world.ItemInfo;
 public class InventoryItemFactoryMixin {
 	@Inject(method = "CreateItem(I)Lzombie/inventory/InventoryItem;", at = @At("HEAD"), cancellable = true)
 	private static void CreateItem(int registryID, CallbackInfoReturnable<InventoryItem> ci) {
+		ExampleMod.LOGGER.println("CreateItem");
 		ItemInfo info = WorldDictionaryAccessor.getItemInfoFromID(registryID);
 		if (info != null && info.isValid()) {
 			String itemType = info.getFullType();
 			if (itemType != null) {
-				InventoryItem item = InventoryItemFactoryAccessor.createItemInternal(itemType, 1.0F, false, false);
+				InventoryItem item = InventoryItemFactoryAccessor.createItemInternalInvoker(itemType, 1.0F, false, false);
 				if (item != null) {
 					ci.setReturnValue(item);
+					ci.cancel();
 				}
 
 				DebugLog.log("InventoryItemFactory.CreateItem() unknown item type \""
@@ -41,5 +44,6 @@ public class InventoryItemFactoryMixin {
 		}
 
 		ci.setReturnValue(null);
+		ci.cancel();
 	}
 }

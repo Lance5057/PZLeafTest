@@ -4,10 +4,9 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.Overwrite;
 
+import com.lance5057.ExampleMod;
 import com.lance5057.mixin.accessors.InventoryItemFactoryAccessor;
 import com.lance5057.mixin.accessors.WorldDictionaryAccessor;
 
@@ -18,9 +17,11 @@ import zombie.inventory.InventoryItem;
 
 @Mixin(InventoryItem.class)
 public class InventoryItemMixin {
-	@Inject(method = "loadItem(Ljava/nio/ByteBuffer;IZLzombie/inventory/InventoryItem;)Lzombie/inventory/InventoryItem;", at = @At("HEAD"), cancellable = true)
-	private static void loadItem(ByteBuffer input, int worldVersion, boolean doSaveTypeCheck, InventoryItem i,
-			CallbackInfoReturnable<InventoryItem> ci) throws IOException {
+//	@Inject(method = "loadItem(Ljava/nio/ByteBuffer;IZLzombie/inventory/InventoryItem;)Lzombie/inventory/InventoryItem;", at = @At("HEAD"), cancellable = true)
+	@Overwrite
+	public static InventoryItem loadItem(ByteBuffer input, int worldVersion, boolean doSaveTypeCheck, InventoryItem i)
+			throws IOException {
+		ExampleMod.LOGGER.println("LoadItem");
 		int dataLen = input.getInt();
 		if (dataLen > 0 && dataLen <= input.remaining()) {
 			int position = input.position();
@@ -29,6 +30,7 @@ public class InventoryItemMixin {
 			InventoryItem item = i;
 			if (item == null) {
 				item = InventoryItemFactoryAccessor.CreateItemInvoker(registryID);
+				ExampleMod.LOGGER.println("Created an Item -" + registryID);
 			}
 
 			if (item != null) {
@@ -53,7 +55,7 @@ public class InventoryItemMixin {
 					}
 				}
 
-				ci.setReturnValue(item);
+				return item;
 			} else {
 				if (input.position() >= position + dataLen) {
 					if (input.position() >= position + dataLen) {
@@ -70,8 +72,7 @@ public class InventoryItemMixin {
 					DebugLog.log("InventoryItem.loadItem() item == null, skipped bytes. itemtype: "
 							+ WorldDictionaryAccessor.getItemTypeDebugStringInvoker(registryID));
 				}
-				ci.setReturnValue(null);
-//				return null;
+				return null;
 			}
 		} else {
 			throw new IOException("InventoryItem.loadItem() invalid item data length: " + dataLen);
