@@ -12,9 +12,17 @@ import zombie.world.DictionaryInfo;
 
 @Mixin({ DictionaryInfo.class })
 public interface DictionaryInfoAccessor {
+	@Accessor("name")
+	String getNameAccessor();
 
-//	protected String name;
-//	protected String moduleName;
+	@Accessor("name")
+	void setNameAccessor(String name);
+
+	@Accessor("moduleName")
+	String getModuleNameAccessor();
+
+	@Accessor("moduleName")
+	void setModuleNameAccessor(String moduleName);
 
 	@Accessor("fullType")
 	String getFullTypeAccessor();
@@ -28,10 +36,15 @@ public interface DictionaryInfoAccessor {
 	@Accessor("registryId")
 	void setRegistryIdAccessor(int registryId);
 
-//	protected boolean existsAsVanilla;
+	@Accessor("existsAsVanilla")
+	boolean getExistsAsVanillaAccessor();
+
+	@Accessor("existsAsVanilla")
+	void setExistsAsVanillaAccessor(boolean existsAsVanilla);
+
 	@Accessor("isModded")
 	boolean getIsModdedAccessor();
-	
+
 	@Accessor("isModded")
 	void setIsModdedAccessor(boolean isModded);
 
@@ -58,14 +71,22 @@ public interface DictionaryInfoAccessor {
 
 	@Accessor("isLoaded")
 	void setIsLoadedAccessor(boolean isLoaded);
-//	protected List<String> modOverrides;
-	
+
+	@Accessor("modOverrides")
+	List<String> getModOverridesAccessor();
+
+	@Accessor("modOverrides")
+	void setModOverridesAccessor(List<String> modOverrides);
+
 	@Accessor("entityScript")
 	GameEntityScript getEntityScriptAccessor();
-	
+
 	@Accessor("entityScript")
 	void setEntityScriptAccessor(GameEntityScript entityScript);
 
 	@Invoker("load")
 	public void invokeLoad(ByteBuffer bb, int version, List<String> modIDs, List<String> modules);
+
+	@Invoker("save")
+	public void invokeSave(ByteBuffer bb, List<String> modIDs, List<String> modules);
 }

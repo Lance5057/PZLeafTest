@@ -14,4 +14,9 @@ public interface ScriptsDictionaryAccessor {
 	public static void invokeLoadFromByteBuffer(ByteBuffer bb, int version) throws IOException {
 		throw new AssertionError();
 	}
+
+	@Invoker("saveToByteBuffer")
+	public static void invokeSaveToByteBuffer(ByteBuffer bb) {
+		throw new AssertionError();
+	}
 }

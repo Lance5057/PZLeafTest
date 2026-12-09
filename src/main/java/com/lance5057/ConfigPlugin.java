@@ -71,13 +71,13 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 			if (m.name.equals("CreateItem")) {
 				if (m.desc.equals("(S)Lzombie/inventory/InventoryItem;")) {
 					m.desc = "(I)Lzombie/inventory/InventoryItem;";
-					
+
 //					for (AbstractInsnNode f : m.instructions) {
 //						if (f instanceof MethodInsnNode me) {
 //							me.desc = "(I)Lzombie/inventory/InventoryItem;";
 //						}
 //					}
-					
+
 					ExampleMod.LOGGER.println("InventoryItemFactory:CreateItem args patched");
 				}
 			}
@@ -138,22 +138,6 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 
 					ExampleMod.LOGGER.println("WorldDictionary:getItemTypeDebugString args patched");
 				}
-
-//		public static EntityInfo getEntityInfoFromID(short registeryID) {
-//			return data.getEntityInfoFromID(registeryID);
-//		}
-//
-//		public static short getEntityRegistryID(String fullType) {
-//			return data.getEntityRegistryID(fullType);
-//		}
-//
-//		public static String getEntityTypeFromID(short id) {
-//			return data.getEntityTypeFromID(id);
-//		}
-//
-//		public static String getEntityTypeDebugString(short id) {
-//			return data.getEntityTypeDebugString(id);
-//		}
 		}
 	}
 
@@ -245,9 +229,8 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 
 				ExampleMod.LOGGER.println("DictionaryData:getModuleList args patched");
 			}
-			
-			if(m.name.equals("getItemTypeDebugString"))
-			{
+
+			if (m.name.equals("getItemTypeDebugString")) {
 				m.desc = "(I)Ljava/lang/String;";
 			}
 //			String getItemTypeDebugString(short id)
