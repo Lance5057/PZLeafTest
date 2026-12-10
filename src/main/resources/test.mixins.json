@@ -14,7 +14,9 @@
 		"accessors.DictionaryDataAccessor",
 		"accessors.EntityInfoAccessor",
 		"accessors.ItemInfoAccessor",
+		"accessors.GameEntityAccessor",
 		"accessors.GameEntityScriptAccessor",
+		"accessors.InventoryItemAccessor",
 		"accessors.InventoryItemFactoryAccessor",
 		"accessors.WorldDictionaryAccessor"
     ],

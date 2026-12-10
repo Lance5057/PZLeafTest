@@ -20,10 +20,10 @@ import zombie.world.DictionaryInfo;
 public class DictionaryInfoMixin {
 	@Inject(method = "save", at = @At("HEAD"), cancellable = true)
 	protected void save(ByteBuffer bb, List<String> modIDs, List<String> modules, CallbackInfo ci) {
-		ExampleMod.LOGGER.println("save");
+//		ExampleMod.LOGGER.println("save");
 		DictionaryInfoAccessor accessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) this));
 
-		ExampleMod.LOGGER.println(accessor.getRegistryIdAccessor());
+//		ExampleMod.LOGGER.println(accessor.getRegistryIdAccessor());
 		bb.putInt(accessor.getRegistryIdAccessor());
 		if (modules.size() > 127) {
 			bb.putShort((short) modules.indexOf(accessor.getModuleNameAccessor()));
@@ -88,7 +88,7 @@ public class DictionaryInfoMixin {
 
 	@Inject(method = "load", at = @At("HEAD"), cancellable = true)
 	protected void load(ByteBuffer bb, int version, List<String> modIDs, List<String> modules, CallbackInfo ci) {
-		ExampleMod.LOGGER.println("load");
+//		ExampleMod.LOGGER.println("load");
 		DictionaryInfoAccessor accessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) this));
 
 		accessor.setRegistryIdAccessor(bb.getInt());

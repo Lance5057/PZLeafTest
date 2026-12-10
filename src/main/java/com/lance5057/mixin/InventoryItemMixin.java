@@ -6,12 +6,13 @@ import java.nio.ByteBuffer;
 import java.util.Objects;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.lance5057.ExampleMod;
-import com.lance5057.mixin.accessors.DictionaryInfoAccessor;
+import com.lance5057.mixin.accessors.GameEntityAccessor;
 import com.lance5057.mixin.accessors.InventoryItemAccessor;
 import com.lance5057.mixin.accessors.InventoryItemFactoryAccessor;
 import com.lance5057.mixin.accessors.WorldDictionaryAccessor;
@@ -22,19 +23,18 @@ import zombie.core.logger.ExceptionLogger;
 import zombie.core.textures.Texture;
 import zombie.core.utils.Bits;
 import zombie.debug.DebugLog;
+import zombie.entity.GameEntity;
 import zombie.inventory.InventoryItem;
 import zombie.util.io.BitHeader;
 import zombie.util.io.BitHeaderWrite;
-import zombie.world.DictionaryInfo;
 import zombie.world.WorldDictionary;
 
 @Mixin(InventoryItem.class)
 public class InventoryItemMixin {
-//	@Inject(method = "loadItem(Ljava/nio/ByteBuffer;IZLzombie/inventory/InventoryItem;)Lzombie/inventory/InventoryItem;", at = @At("HEAD"), cancellable = true)
-	@Overwrite
-	public static InventoryItem loadItem(ByteBuffer input, int worldVersion, boolean doSaveTypeCheck, InventoryItem i)
+	@Inject(method = "loadItem(Ljava/nio/ByteBuffer;IZLzombie/inventory/InventoryItem;)Lzombie/inventory/InventoryItem;", at = @At("HEAD"), cancellable = true)
+	public static void loadItem(ByteBuffer input, int worldVersion, boolean doSaveTypeCheck, InventoryItem i, CallbackInfoReturnable<InventoryItem> ci)
 			throws IOException {
-		ExampleMod.LOGGER.println("LoadItem");
+		ExampleMod.LOGGER.println("InventoryItem:LoadItem");
 		int dataLen = input.getInt();
 		if (dataLen > 0 && dataLen <= input.remaining()) {
 			int position = input.position();
@@ -68,7 +68,8 @@ public class InventoryItemMixin {
 					}
 				}
 
-				return item;
+				ci.setReturnValue(item);
+				ci.cancel();
 			} else {
 				if (input.position() >= position + dataLen) {
 					if (input.position() >= position + dataLen) {
@@ -85,16 +86,19 @@ public class InventoryItemMixin {
 					DebugLog.log("InventoryItem.loadItem() item == null, skipped bytes. itemtype: "
 							+ WorldDictionaryAccessor.getItemTypeDebugStringInvoker(registryID));
 				}
-				return null;
+				ci.setReturnValue(null);
+				ci.cancel();
 			}
 		} else {
 			throw new IOException("InventoryItem.loadItem() invalid item data length: " + dataLen);
 		}
+		
+		ci.cancel();
 	}
 
 	@Inject(method = "save", at = @At("HEAD"), cancellable = true)
-	public void save(ByteBuffer output, boolean net) throws IOException {
-		InventoryItemAccessor accessor = ((InventoryItemAccessor) ((InventoryItem) (Object) accessor));
+	public void save(ByteBuffer output, boolean net, CallbackInfo ci) throws IOException {
+		InventoryItemAccessor accessor = ((InventoryItemAccessor) ((InventoryItem) (Object) this));
 
 		output.putInt(accessor.getRegistryIdAccessor());
 		output.put((byte) -1);
@@ -159,12 +163,12 @@ public class InventoryItemMixin {
 			accessor.getByteDataAccessor().flip();
 		}
 
-		if (accessor.extraItems != null && !accessor.extraItems.isEmpty()) {
+		if (accessor.getExtraItemsAccessor() != null && !accessor.getExtraItemsAccessor().isEmpty()) {
 			bits.addFlags(32);
-			output.putInt(accessor.extraItems.size());
+			output.putInt(accessor.getExtraItemsAccessor().size());
 
-			for (int i = 0; i < accessor.extraItems.size(); i++) {
-				output.putShort(WorldDictionary.getItemRegistryID(accessor.extraItems.get(i)));
+			for (int i = 0; i < accessor.getExtraItemsAccessor().size(); i++) {
+				output.putShort(WorldDictionary.getItemRegistryID(accessor.getExtraItemsAccessor().get(i)));
 			}
 		}
 
@@ -174,126 +178,129 @@ public class InventoryItemMixin {
 
 		if (accessor.isCustomWeightInvoker()) {
 			bits.addFlags(128);
-			output.putFloat(accessor.isCustomWeight() ? accessor.getActualWeight() : -1.0F);
+			output.putFloat(accessor.isCustomWeightInvoker() ? accessor.getActualWeightInvoker() : -1.0F);
 		}
 
-		if (accessor.keyId != -1) {
+		if (accessor.getKeyIdAccessor() != -1) {
 			bits.addFlags(256);
-			output.putInt(accessor.getKeyId());
+			output.putInt(accessor.getKeyIdAccessor());
 		}
 
-		if (accessor.remoteControlId != -1 || accessor.remoteRange != 0) {
+		if (accessor.getRemoteControlIdAccessor() != -1 || accessor.getRemoteRangeAccessor() != 0) {
 			bits.addFlags(1024);
 			output.putInt(accessor.getRemoteControlIDInvoker());
 			output.putInt(accessor.getRemoteRangeInvoker());
 		}
 
-		if (accessor.colorRed != 1.0F || accessor.colorGreen != 1.0F || accessor.colorBlue != 1.0F) {
+		if (accessor.getColorRedAccessor() != 1.0F || accessor.getColorGreenAccessor() != 1.0F
+				|| accessor.getColorBlueAccessor() != 1.0F) {
 			bits.addFlags(2048);
-			output.put(Bits.packFloatUnitToByte(accessor.colorRed));
-			output.put(Bits.packFloatUnitToByte(accessor.colorGreen));
-			output.put(Bits.packFloatUnitToByte(accessor.colorBlue));
+			output.put(Bits.packFloatUnitToByte(accessor.getColorRedAccessor()));
+			output.put(Bits.packFloatUnitToByte(accessor.getColorGreenAccessor()));
+			output.put(Bits.packFloatUnitToByte(accessor.getColorBlueAccessor()));
 		}
 
-		if (accessor.worker != null) {
+		if (accessor.getWorkerAccessor() != null) {
 			bits.addFlags(4096);
 			GameWindow.WriteString(output, accessor.getWorkerInvoker());
 		}
 
-		if (accessor.wetCooldown != -1.0F) {
+		if (accessor.getWetCooldownAccessor() != -1.0F) {
 			bits.addFlags(8192);
-			output.putFloat(accessor.wetCooldown);
+			output.putFloat(accessor.getWetCooldownAccessor());
 		}
 
 		if (accessor.isFavoriteInvoker()) {
 			bits.addFlags(16384);
 		}
 
-		if (accessor.stashMap != null) {
+		if (accessor.getStashMapAccessor() != null) {
 			bits.addFlags(32768);
-			GameWindow.WriteString(output, accessor.stashMap);
+			GameWindow.WriteString(output, accessor.getStashMapAccessor());
 		}
 
 		if (accessor.isInfectedInvoker()) {
 			bits.addFlags(65536);
 		}
 
-		if (accessor.currentAmmoCount != 0) {
+		if (accessor.getCurrentAmmoCountAccessor() != 0) {
 			bits.addFlags(131072);
-			output.putInt(accessor.currentAmmoCount);
+			output.putInt(accessor.getCurrentAmmoCountAccessor());
 		}
 
-		if (accessor.attachedSlot != -1) {
+		if (accessor.getAttachedSlotAccessor() != -1) {
 			bits.addFlags(262144);
-			output.putInt(accessor.attachedSlot);
+			output.putInt(accessor.getAttachedSlotAccessor());
 		}
 
-		if (accessor.attachedSlotType != null) {
+		if (accessor.getAttachedSlotTypeAccessor() != null) {
 			bits.addFlags(524288);
-			GameWindow.WriteString(output, accessor.attachedSlotType);
+			GameWindow.WriteString(output, accessor.getAttachedSlotTypeAccessor());
 		}
 
-		if (accessor.attachedToModel != null) {
+		if (accessor.getAttachedToModelAccessor() != null) {
 			bits.addFlags(1048576);
-			GameWindow.WriteString(output, accessor.attachedToModel);
+			GameWindow.WriteString(output, accessor.getAttachedToModelAccessor());
 		}
 
-		if (accessor.maxCapacity != -1) {
+		if (accessor.getMaxCapacityAccessor() != -1) {
 			bits.addFlags(2097152);
-			output.putInt(accessor.maxCapacity);
+			output.putInt(accessor.getMaxCapacityAccessor());
 		}
 
 		if (accessor.isRecordedMediaInvoker()) {
 			bits.addFlags(4194304);
-			output.putShort(accessor.recordedMediaIndex);
+			output.putShort(accessor.getRecordedMediaIndexAccessor());
 		}
 
-		if (accessor.worldScale != 1.0F) {
+		if (accessor.getWorldScaleAccessor() != 1.0F) {
 			bits.addFlags(16777216);
-			output.putFloat(accessor.worldScale);
+			output.putFloat(accessor.getWorldScaleAccessor());
 		}
 
-		if (accessor.isInitialised) {
+		if (accessor.getIsInitialisedAccessor()) {
 			bits.addFlags(33554432);
 		}
 
-		if (accessor.requiresEntitySaveInvoker()) {
+		if (((GameEntityAccessor) ((GameEntity) (Object) this)).requiresEntitySaveInvoker()) {
 			bits.addFlags(67108864);
-			accessor.saveEntity(output);
+			((GameEntityAccessor) ((GameEntity) (Object) this)).saveEntityInvoker(output);
 		}
 
-		if (accessor.animalTracks != null) {
+		if (accessor.getAnimalTracksAccessor() != null) {
 			bits.addFlags(134217728);
-			accessor.animalTracks.save(output);
+			accessor.getAnimalTracksAccessor().save(output);
 		}
 
-		if (accessor.texture != null && accessor.texture.getName() != null
-				&& accessor.texture != Texture.getSharedTexture("media/inventory/Question_On.png")
-				&& accessor.scriptItem.getIcon() != null && !Objects.equals(accessor.scriptItem.getIcon(), "None")
-				&& !Objects.equals(accessor.scriptItem.getIcon(), "default")) {
-			String icon1 = accessor.texture.getName();
+		if (accessor.getTextureAccessor() != null && accessor.getTextureAccessor().getName() != null
+				&& accessor.getTextureAccessor() != Texture.getSharedTexture("media/inventory/Question_On.png")
+				&& accessor.getScriptItemAccessor().getIcon() != null
+				&& !Objects.equals(accessor.getScriptItemAccessor().getIcon(), "None")
+				&& !Objects.equals(accessor.getScriptItemAccessor().getIcon(), "default")) {
+			String icon1 = accessor.getTextureAccessor().getName();
 			int p = icon1.lastIndexOf(File.separator);
 			if (p != -1) {
 				icon1 = icon1.substring(p + 1).replace(".png", "");
 			}
 
-			String icon2 = "Item_" + accessor.scriptItem.getIcon();
+			String icon2 = "Item_" + accessor.getScriptItemAccessor().getIcon();
 			if (!Objects.equals(icon1, icon2)) {
 				bits.addFlags(268435456);
-				GameWindow.WriteString(output, accessor.texture.getName());
+				GameWindow.WriteString(output, accessor.getTextureAccessor().getName());
 			}
 		}
 
-		if (accessor.modelIndex > -1) {
+		if (accessor.getModelIndexAccessor() > -1) {
 			bits.addFlags(536870912);
-			output.putInt(accessor.modelIndex);
+			output.putInt(accessor.getModelIndexAccessor());
 		}
 
-		if (accessor.worldXRotation != 0.0F || accessor.worldYRotation != 0.0F || accessor.worldZRotation != -1.0F) {
+		if (accessor.getWorldXRotationAccessor() != 0.0F || accessor.getWorldYRotationAccessor() != 0.0F
+				|| accessor.getWorldZRotationAccessor() != -1.0F) {
 			bits.addFlags(1073741824);
-			output.putFloat(accessor.worldXRotation);
-			output.putFloat(accessor.worldYRotation);
-			output.putFloat(accessor.worldZRotation);
+			output.putFloat(accessor.getWorldXRotationAccessor());
+			output.putFloat(accessor.getWorldYRotationAccessor());
+			output.putFloat(accessor.getWorldZRotationAccessor());
 		}
 
 		if (!bits.equals(0)) {
@@ -306,5 +313,7 @@ public class InventoryItemMixin {
 		header.write();
 		header.release();
 		bits.release();
+
+		ci.cancel();
 	}
 }

@@ -1,29 +1,48 @@
 package com.lance5057.mixin.accessors;
 
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.gen.Accessor;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
 
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.gen.Invoker;
+
+import se.krka.kahlua.vm.KahluaTable;
+import zombie.characters.animals.AnimalTracks;
 import zombie.core.Color;
 import zombie.core.skinnedmodel.visual.ItemVisual;
+import zombie.core.textures.Texture;
 import zombie.inventory.InventoryItem;
+import zombie.scripting.objects.Item;
 
 @Mixin(InventoryItem.class)
 public interface InventoryItemAccessor {
 
 //	IsoGameCharacter previousOwner;
-//	Item scriptItem;
+
+	@Accessor("scriptItem")
+	public Item getScriptItemAccessor();
+
 //	ItemType itemType;
 //	ItemContainer container;
 //	int containerX;
 //	int containerY;
+
+	@Accessor("name")
+	public String getNameAccessor();
 //	String name;
 //	String replaceOnUse;
 //	String replaceOnUseFullType;
-	
+
 	@Accessor("conditionMax")
 	public int getConditionMaxAccessor();
 //	int conditionMax = 10;
 //	ItemContainer rightClickContainer;
+
+	@Accessor("texture")
+	public Texture getTextureAccessor();
 //	Texture texture;
 //	Texture texturerotten;
 //	Texture textureCooked;
@@ -67,9 +86,12 @@ public interface InventoryItemAccessor {
 //	int inverseCoughProbability;
 //	int inverseCoughProbabilitySmoker;
 //	ArrayList<IsoObject> taken = new ArrayList<>();
+
+	@Accessor("table")
+	public KahluaTable getTableAccessor();
 //	KahluaTable table;
 //	String replaceOnUseOn;
-	
+
 	@Accessor("col")
 	public Color getColAccessor();
 //	Color col = Color.white;
@@ -84,17 +106,26 @@ public interface InventoryItemAccessor {
 //	String customMenuOption;
 //	String tooltip;
 //	String displayCategory;
+
+	@Accessor("haveBeenRepaired")
+	public int getHaveBeenRepairedAccessor();
 //	int haveBeenRepaired;
 //	boolean broken;
-//	final String originalName;
+
+	@Accessor("originalName")
+	public String getOriginalNameAccessor();
 
 	@Accessor("id")
 	public int getIdAccessor();
 
-//	int id;
 //	boolean requiresEquippedBothHands;
-//	ByteBuffer byteData;
-//	ArrayList<String> extraItems = new ArrayList<>();
+
+	@Accessor("byteData")
+	public ByteBuffer getByteDataAccessor();
+
+	@Accessor("extraItems")
+	public ArrayList<String> getExtraItemsAccessor();
+
 //	boolean customName;
 //	String breakSound;
 //	boolean alcoholic;
@@ -103,14 +134,28 @@ public interface InventoryItemAccessor {
 //	float reduceInfectionPower;
 //	boolean customWeight;
 //	boolean customColor;
-//	int keyId = -1;
+
+	@Accessor("keyId")
+	public int getKeyIdAccessor();
+
 //	boolean remoteController;
 //	boolean canBeRemote;
-//	int remoteControlId = -1;
-//	int remoteRange;
-//	float colorRed = 1.0F;
-//	float colorGreen = 1.0F;
-//	float colorBlue = 1.0F;
+
+	@Accessor("remoteControlId")
+	public int getRemoteControlIdAccessor();
+
+	@Accessor("remoteRange")
+	public int getRemoteRangeAccessor();
+
+	@Accessor("colorRed")
+	public float getColorRedAccessor();
+
+	@Accessor("colorGreen")
+	public float getColorGreenAccessor();
+
+	@Accessor("colorBlue")
+	public float getColorBlueAccessor();
+
 //	String countDownSound;
 //	String explosionSound;
 //	IsoGameCharacter equipParent;
@@ -118,16 +163,30 @@ public interface InventoryItemAccessor {
 //	float metalValue;
 //	float itemHeat = 1.0F;
 //	float meltingTime;
-//	String worker;
+
+	@Accessor("worker")
+	public String getWorkerAccessor();
+
 //	boolean isWet;
-//	float wetCooldown = -1.0F;
+
+	@Accessor("wetCooldown")
+	public float getWetCooldownAccessor();
+
 //	String itemWhenDry;
 //	boolean favorite;
 //	ArrayList<String> requireInHandOrInventory;
-//	String stashMap;
+
+	@Accessor("stashMap")
+	public String getStashMapAccessor();
+
 //	boolean zombieInfected;
-//	float itemCapacity = -1.0F;
-//	int maxCapacity = -1;
+
+	@Accessor("itemCapacity")
+	public float getItemCapacityAccessor();
+
+	@Accessor("maxCapacity")
+	public int getMaxCapacityAccessor();
+
 //	float brakeForce;
 //	float durability;
 //	int chanceToSpawnDamaged;
@@ -137,7 +196,7 @@ public interface InventoryItemAccessor {
 //	float suspensionDamping;
 //	float suspensionCompression;
 //	float engineLoudness;
-	
+
 	@Accessor("visual")
 	public ItemVisual getVisualAccessor();
 //	ItemVisual visual;
@@ -147,35 +206,67 @@ public interface InventoryItemAccessor {
 //	int stashChance = 80;
 //	AmmoType ammoType;
 //	int maxAmmo;
-//	int currentAmmoCount;
+
+	@Accessor("currentAmmoCount")
+	public int getCurrentAmmoCountAccessor();
+
 //	ArrayList<String> gunType;
 //	final List<String> gunTypeDisplayName = new ArrayList<>();
 //	String attachmentType;
 //	ArrayList<String> attachmentsProvided;
-//	int attachedSlot = -1;
-//	String attachedSlotType;
+
+	@Accessor("attachedSlot")
+	public int getAttachedSlotAccessor();
+
+	@Accessor("attachedSlotType")
+	public String getAttachedSlotTypeAccessor();
+
 //	String attachmentReplacement;
-//	String attachedToModel;
+
+	@Accessor("attachedToModel")
+	public String getAttachedToModelAccessor();
+
 //	final String alternateModelName = null;
 	@Accessor("registryId")
 	public int getRegistryIdAccessor();
 
-//	float worldScale = 1.0F;
-//	float worldXRotation;
-//	float worldYRotation;
+	@Accessor("worldScale")
+	public float getWorldScaleAccessor();
+
+	@Accessor("worldXRotation")
+	public float getWorldXRotationAccessor();
+
+	@Accessor("worldYRotation")
+	public float getWorldYRotationAccessor();
+
+	@Accessor("worldZRotation")
+	public float getWorldZRotationAccessor();
+
 //	float worldZRotation = -1.0F;
 //	float worldAlpha = 1.0F;
-//	short recordedMediaIndex = -1;
+
+	@Accessor("recordedMediaIndex")
+	public short getRecordedMediaIndexAccessor();
+
 //	byte mediaType = -1;
-//	boolean isInitialised;
+
+	@Accessor("isInitialised")
+	public boolean getIsInitialisedAccessor();
+
 //	WorldItemAtlas.ItemTexture atlasTexture;
 //	Texture textureColorMask;
 //	Texture textureFluidMask;
-//	AnimalTracks animalTracks;
+
+	@Accessor("animalTracks")
+	public AnimalTracks getAnimalTracksAccessor();
+
 //	ArrayList<String> staticModelsByIndex;
 //	ArrayList<String> worldStaticModelsByIndex;
 //	boolean doingExtendedPlacement;
-//	int modelIndex = -1;
+
+	@Accessor("modelIndex")
+	public int getModelIndexAccessor();
+
 //	final int maxTextLength = 256;
 //	IsoPlayer equippedAndActivatedPlayer;
 //	long equippedAndActivatedSound;
@@ -191,5 +282,50 @@ public interface InventoryItemAccessor {
 //	float timeMultiplier;
 //	int loadByteCount;
 //	boolean beingFilled;
+
+	@Invoker("getCurrentUses")
+	public int getCurrentUsesInvoker();
+
+	@Invoker("getCondition")
+	public int getConditionInvoker();
+
+	@Invoker("isCustomColor")
+	public boolean isCustomColorInvoker();
+
+	@Invoker("getColor")
+	public Color getColorInvoker();
+
+	@Invoker("isActivated")
+	public boolean isActivatedInvoker();
+
+	@Invoker("getHaveBeenRepaired")
+	public int getHaveBeenRepairedInvoker();
+
+	@Invoker("isCustomName")
+	public boolean isCustomNameInvoker();
+
+	@Invoker("isCustomWeight")
+	public boolean isCustomWeightInvoker();
+
+	@Invoker("getActualWeight")
+	public float getActualWeightInvoker();
+
+	@Invoker("getRemoteControlID")
+	public int getRemoteControlIDInvoker();
+
+	@Invoker("getRemoteRange")
+	public int getRemoteRangeInvoker();
+
+	@Invoker("getWorker")
+	public String getWorkerInvoker();
+
+	@Invoker("isFavorite")
+	public boolean isFavoriteInvoker();
+
+	@Invoker("isInfected")
+	public boolean isInfectedInvoker();
+
+	@Invoker("isRecordedMedia")
+	public boolean isRecordedMediaInvoker();
 
 }

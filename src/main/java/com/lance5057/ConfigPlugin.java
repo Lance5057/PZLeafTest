@@ -64,6 +64,29 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		if (targetClassName.equals("zombie.inventory.InventoryItemFactory")) {
 			doInventoryItemFactory(targetClass);
 		}
+
+		if (targetClassName.equals("zombie.inventory.InventoryItem")) {
+			doInventoryItem(targetClass);
+		}
+	}
+
+	private void doInventoryItem(ClassNode targetClass) {
+		for (FieldNode f : targetClass.fields) {
+			if (f.name.equals("registryId") && f.desc.endsWith("S")) {
+				f.desc = "I";
+//				ExampleMod.LOGGER.println("InventoryItem:registryId - short -> int");
+			}
+		}
+
+		for (MethodNode m : targetClass.methods) {
+			for (AbstractInsnNode f : m.instructions) {
+				if (f instanceof FieldInsnNode node) {
+					if (node.name.equals("registryId") && node.desc.endsWith("S")) {
+						node.desc = "I";
+					}
+				}
+			}
+		}
 	}
 
 	private void doInventoryItemFactory(ClassNode targetClass) {
