@@ -17,8 +17,8 @@ import zombie.world.ItemInfo;
 @Mixin(InventoryItemFactory.class)
 public class InventoryItemFactoryMixin {
 	@Inject(method = "CreateItem(I)Lzombie/inventory/InventoryItem;", at = @At("HEAD"), cancellable = true)
-	public static void CreateItem(int registryID, CallbackInfoReturnable<InventoryItem> ci) {
-		ExampleMod.LOGGER.println("InventoryItemFactory:CreateItem");
+	private static void CreateItem(int registryID, CallbackInfoReturnable<InventoryItem> ci) {
+		ExampleMod.LOGGER.println("InventoryItemFactory:CreateItem: "+registryID);
 		ItemInfo info = WorldDictionaryAccessor.getItemInfoFromIDInvoker(registryID);
 		if (info != null && info.isValid()) {
 			String itemType = info.getFullType();

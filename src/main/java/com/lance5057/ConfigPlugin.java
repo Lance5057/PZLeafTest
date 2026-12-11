@@ -81,7 +81,7 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		for (MethodNode m : targetClass.methods) {
 			for (AbstractInsnNode f : m.instructions) {
 				if (f instanceof FieldInsnNode node) {
-					if (node.name.equals("registryId") && node.desc.endsWith("S")) {
+					if (node.name.equals("registryId") && node.desc.equals("S")) {
 						node.desc = "I";
 					}
 				}
@@ -213,6 +213,7 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 			if (f.name.equals("itemIdToInfoMap")) {
 				f.desc = "Ljava/util/Map;";
 				f.signature = "Ljava/util/Map<Ljava/lang/Integer;Lzombie/world/ItemInfo;>;";
+
 				ExampleMod.LOGGER.println("DictionaryData:itemIdToInfoMap patched");
 			}
 			if (f.name.equals("entityIdToInfoMap")) {
@@ -227,6 +228,27 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		}
 
 		for (MethodNode m : targetClass.methods) {
+
+			if (m.name.equals("getItemTypeFromID") && m.desc.equals("(S)Ljava/lang/String;")) {
+				m.desc = "(I)Ljava/lang/String;";
+
+				for (AbstractInsnNode f : m.instructions) {
+					if (f instanceof MethodInsnNode me) {
+						if (me.desc.equals("(S)Ljava/lang/String;"))
+							me.desc = "(I)Ljava/lang/String;";
+
+						if (me.owner.equals("java/lang/Short")) {
+							if (me.name.equals("valueOf")) {
+								me.owner = "java/lang/Integer";
+								me.desc = "(I)Ljava/lang/Integer;";
+							}
+						}
+					}
+				}
+
+				ExampleMod.LOGGER.println("DictionaryData:getItemTypeFromID args patched");
+			}
+
 			if (m.name.equals("getItemInfoFromID") && m.desc.equals("(S)Lzombie/world/ItemInfo;")) {
 				m.desc = "(I)Lzombie/world/ItemInfo;";
 
@@ -234,6 +256,13 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 					if (f instanceof MethodInsnNode me) {
 						if (me.desc.equals("(S)Lzombie/world/ItemInfo;"))
 							me.desc = "(I)Lzombie/world/ItemInfo;";
+
+						if (me.owner.equals("java/lang/Short")) {
+							if (me.name.equals("valueOf")) {
+								me.owner = "java/lang/Integer";
+								me.desc = "(I)Ljava/lang/Integer;";
+							}
+						}
 					}
 				}
 
@@ -255,6 +284,14 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 
 			if (m.name.equals("getItemTypeDebugString")) {
 				m.desc = "(I)Ljava/lang/String;";
+
+				for (AbstractInsnNode f : m.instructions) {
+					if (f instanceof MethodInsnNode me) {
+						if (me.desc.equals("(S)Ljava/lang/String;"))
+							me.desc = "(I)Ljava/lang/String;";
+
+					}
+				}
 			}
 //			String getItemTypeDebugString(short id)
 

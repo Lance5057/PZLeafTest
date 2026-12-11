@@ -32,7 +32,7 @@ import zombie.world.WorldDictionary;
 @Mixin(InventoryItem.class)
 public class InventoryItemMixin {
 	@Inject(method = "loadItem(Ljava/nio/ByteBuffer;IZLzombie/inventory/InventoryItem;)Lzombie/inventory/InventoryItem;", at = @At("HEAD"), cancellable = true)
-	public static void loadItem(ByteBuffer input, int worldVersion, boolean doSaveTypeCheck, InventoryItem i, CallbackInfoReturnable<InventoryItem> ci)
+	private static void loadItem(ByteBuffer input, int worldVersion, boolean doSaveTypeCheck, InventoryItem i, CallbackInfoReturnable<InventoryItem> ci)
 			throws IOException {
 		ExampleMod.LOGGER.println("InventoryItem:LoadItem");
 		int dataLen = input.getInt();
