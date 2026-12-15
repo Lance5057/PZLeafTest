@@ -328,4 +328,7 @@ public interface InventoryItemAccessor {
 	@Invoker("isRecordedMedia")
 	public boolean isRecordedMediaInvoker();
 
+	@Invoker("load")
+	public void getloadInvoker(ByteBuffer input, int worldVersion);
+
 }

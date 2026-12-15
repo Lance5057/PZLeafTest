@@ -8,6 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.lance5057.mixin.accessors.HandWeaponAccessor;
+import com.lance5057.mixin.accessors.InventoryItemAccessor;
 import com.lance5057.mixin.accessors.InventoryItemFactoryAccessor;
 
 import zombie.GameWindow;
@@ -22,67 +24,70 @@ import zombie.util.io.BitHeaderRead;
 public class HandWeaponMixin {
 	@Inject(method = "load", at = @At("HEAD"), cancellable = true)
 	public void load(ByteBuffer input, int worldVersion, CallbackInfo ci) throws IOException {
-		this.clearAllWeaponParts();
-		super.load(input, worldVersion);
-		this.maxRange = 1.0F;
-		this.minRangeRanged = 0.0F;
-		this.clipSize = 0;
-		this.minDamage = 0.4F;
-		this.maxDamage = 1.5F;
-		this.recoilDelay = 0;
-		this.aimingTime = 0;
-		this.reloadTime = 0;
-		this.hitChance = 0;
-		this.minAngle = 0.5F;
-		this.explosionTimer = 0;
-		this.maxAngle = 1.0F;
-		this.bloodLevel = 0.0F;
-		this.containsClip = false;
-		this.roundChambered = false;
-		this.isJammed = false;
-		this.weaponSprite = this.getScriptItem().getWeaponSprite();
-		this.isMelee = !this.weaponCategories.isEmpty();
-		this.isExplosive = "Explosives".equals(this.scriptItem.displayCategory);
+		HandWeaponAccessor orig = ((HandWeaponAccessor) ((HandWeapon) (Object) this));
+		InventoryItemAccessor sup = ((InventoryItemAccessor) ((HandWeapon) (Object) this));
+		
+		orig.clearAllWeaponPartsInvoker();
+		sup.getloadInvoker(input, worldVersion);
+		orig.maxRange = 1.0F;
+		orig.minRangeRanged = 0.0F;
+		orig.clipSize = 0;
+		orig.minDamage = 0.4F;
+		orig.maxDamage = 1.5F;
+		orig.recoilDelay = 0;
+		orig.aimingTime = 0;
+		orig.reloadTime = 0;
+		orig.hitChance = 0;
+		orig.minAngle = 0.5F;
+		orig.explosionTimer = 0;
+		orig.maxAngle = 1.0F;
+		orig.bloodLevel = 0.0F;
+		orig.containsClip = false;
+		orig.roundChambered = false;
+		orig.isJammed = false;
+		orig.weaponSprite = orig.getScriptItem().getWeaponSprite();
+		orig.isMelee = !orig.weaponCategories.isEmpty();
+		orig.isExplosive = "Explosives".equals(orig.scriptItem.displayCategory);
 		BitHeaderRead bits = BitHeader.allocRead(BitHeader.HeaderSize.Integer, input);
 		if (!bits.equals(0)) {
 			if (bits.hasFlags(1)) {
-				this.setMaxRange(input.getFloat());
+				orig.setMaxRange(input.getFloat());
 			}
 
 			if (bits.hasFlags(2)) {
-				this.setMinRangeRanged(input.getFloat());
+				orig.setMinRangeRanged(input.getFloat());
 			}
 
 			if (bits.hasFlags(4)) {
-				this.setClipSize(input.getInt());
+				orig.setClipSize(input.getInt());
 			}
 
 			if (bits.hasFlags(8)) {
-				this.setMinDamage(input.getFloat());
+				orig.setMinDamage(input.getFloat());
 			}
 
 			if (bits.hasFlags(16)) {
-				this.setMaxDamage(input.getFloat());
+				orig.setMaxDamage(input.getFloat());
 			}
 
 			if (bits.hasFlags(32)) {
-				this.setRecoilDelay(input.getInt());
+				orig.setRecoilDelay(input.getInt());
 			}
 
 			if (bits.hasFlags(64)) {
-				this.setAimingTime(input.getInt());
+				orig.setAimingTime(input.getInt());
 			}
 
 			if (bits.hasFlags(128)) {
-				this.setReloadTime(input.getInt());
+				orig.setReloadTime(input.getInt());
 			}
 
 			if (bits.hasFlags(256)) {
-				this.setHitChance(input.getInt());
+				orig.setHitChance(input.getInt());
 			}
 
 			if (bits.hasFlags(512)) {
-				this.setMinAngle(input.getFloat());
+				orig.setMinAngle(input.getFloat());
 			}
 
 			if (bits.hasFlags(1024)) {
@@ -93,48 +98,48 @@ public class HandWeaponMixin {
 					input.get();
 					item.load(input, worldVersion);
 					if (item instanceof WeaponPart weaponPart) {
-						this.attachWeaponPart(null, weaponPart, false);
+						orig.attachWeaponPart(null, weaponPart, false);
 					}
 				}
 			}
 
 			if (bits.hasFlags(2048)) {
-				this.setFireMode(GameWindow.ReadString(input));
+				orig.setFireMode(GameWindow.ReadString(input));
 			}
 
 			if (bits.hasFlags(4096)) {
-				this.setCyclicRateMultiplier(input.getFloat());
+				orig.setCyclicRateMultiplier(input.getFloat());
 			}
 
 			if (bits.hasFlags(65536)) {
-				this.setExplosionTimer(input.getInt());
+				orig.setExplosionTimer(input.getInt());
 			}
 
 			if (bits.hasFlags(131072)) {
-				this.setMaxAngle(input.getFloat());
+				orig.setMaxAngle(input.getFloat());
 			}
 
 			if (bits.hasFlags(262144)) {
-				this.setBloodLevel(input.getFloat());
+				orig.setBloodLevel(input.getFloat());
 			}
 
-			this.setContainsClip(bits.hasFlags(524288));
-			if (StringUtils.isNullOrWhitespace(this.magazineType)) {
-				this.setContainsClip(false);
+			orig.setContainsClip(bits.hasFlags(524288));
+			if (StringUtils.isNullOrWhitespace(orig.magazineType)) {
+				orig.setContainsClip(false);
 			}
 
-			this.setRoundChambered(bits.hasFlags(1048576));
-			this.setJammed(bits.hasFlags(2097152));
+			orig.setRoundChambered(bits.hasFlags(1048576));
+			orig.setJammed(bits.hasFlags(2097152));
 			if (bits.hasFlags(4194304)) {
-				this.setWeaponSprite(GameWindow.ReadString(input));
+				orig.setWeaponSprite(GameWindow.ReadString(input));
 			}
 
 			if (bits.hasFlags(8388608)) {
-				this.setMinSightRange(input.getFloat());
+				orig.setMinSightRange(input.getFloat());
 			}
 
 			if (bits.hasFlags(16777216)) {
-				this.setMaxSightRange(input.getFloat());
+				orig.setMaxSightRange(input.getFloat());
 			}
 
 			if (bits.hasFlags(33554432)) {
@@ -143,7 +148,7 @@ public class HandWeaponMixin {
 				for (byte b = 0; b < count; b++) {
 					if (InventoryItemFactoryAccessor
 							.CreateItemInvoker(input.getInt()) instanceof WeaponPart weaponPart) {
-						this.attachWeaponPart(null, weaponPart, false);
+						orig.attachWeaponPart(null, weaponPart, false);
 					}
 				}
 			}

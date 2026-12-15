@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.lance5057.mixin.accessors.InventoryItemFactoryAccessor;
+import com.lance5057.mixin.accessors.SyncHandWeaponFieldsPacketAccessor;
 
 import zombie.Lua.LuaManager;
 import zombie.core.network.ByteBufferReader;
@@ -22,35 +23,37 @@ public class SyncHandWeaponFieldsPacketMixin {
 
 	@Inject(method = "parse", at = @At("HEAD"), cancellable = true)
 	public void parse(ByteBufferReader b, IConnection connection, CallbackInfo ci) {
-		this.player.parse(b, connection);
-		this.containerId.parse(b, connection);
-		this.itemId = b.getInt();
-		this.currentAmmoCount = b.getInt();
-		this.roundChambered = b.getBoolean();
-		this.containsClip = b.getBoolean();
-		this.spentRoundCount = b.getInt();
-		this.spentRoundChambered = b.getBoolean();
-		this.isJammed = b.getBoolean();
-		this.maxRange = b.getFloat();
-		this.minRangeRanged = b.getFloat();
-		this.clipSize = b.getInt();
-		this.reloadTime = b.getInt();
-		this.recoilDelay = b.getInt();
-		this.aimingTime = b.getInt();
-		this.hitChance = b.getInt();
-		this.minAngle = b.getFloat();
-		this.minDamage = b.getFloat();
-		this.maxDamage = b.getFloat();
+		SyncHandWeaponFieldsPacketAccessor orig = ((SyncHandWeaponFieldsPacketAccessor) ((SyncHandWeaponFieldsPacket) (Object) this));
+
+		orig.getPlayerAccessor().parse(b, connection);
+		orig.getContainerIdAccessor().parse(b, connection);
+		orig.setItemIdAccessor(b.getInt());
+		orig.setCurrentAmmoCountAccessor(b.getInt());
+		orig.setRoundChamberedAccessor(b.getBoolean());
+		orig.setContainsClipAccessor(b.getBoolean());
+		orig.setSpentRoundCountAccessor(b.getInt());
+		orig.setSpentRoundChamberedAccessor(b.getBoolean());
+		orig.setIsJammedAccessor(b.getBoolean());
+		orig.setMaxRangeAccessor(b.getFloat());
+		orig.setMinRangeRangedAccessor(b.getFloat());
+		orig.setClipSizeAccessor(b.getInt());
+		orig.setReloadTimeAccessor(b.getInt());
+		orig.setRecoilDelayAccessor(b.getInt());
+		orig.setAimingTimeAccessor(b.getInt());
+		orig.setHitChanceAccessor(b.getInt());
+		orig.setMinAngleAccessor(b.getFloat());
+		orig.setMinDamageAccessor(b.getFloat());
+		orig.setMaxDamageAccessor(b.getFloat());
 
 		try {
 			byte count = b.getByte();
-			this.attachments.clear();
+			orig.getAttachmentsAccessor().clear();
 
 			for (byte i = 0; i < count; i++) {
 				WeaponPart part = (WeaponPart) InventoryItemFactoryAccessor.CreateItemInvoker(b.getInt());
 				b.getByte();
 				if (part != null) {
-					this.attachments.add(part);
+					orig.getAttachmentsAccessor().add(part);
 					part.load(b.bb, 251);
 				}
 			}
@@ -61,10 +64,10 @@ public class SyncHandWeaponFieldsPacketMixin {
 
 		byte hasModData = b.getByte();
 		if (hasModData > 0) {
-			this.moddata = LuaManager.platform.newTable();
+			orig.setModdataAccessor(LuaManager.platform.newTable());
 
 			try {
-				this.moddata.load(b.bb, 251);
+				orig.getModdataAccessor().load(b.bb, 251);
 			} catch (IOException e) {
 				DebugType.General.printException(e, LogSeverity.Error);
 			}
