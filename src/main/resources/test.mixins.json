@@ -8,6 +8,7 @@
 		"DictionaryInfoMixin",
 		"InventoryItemMixin",
 		"InventoryItemFactoryMixin",
+		"HandWeaponMixin",
 		"accessors.StringDictionaryAccessor",
 		"accessors.ScriptsDictionaryAccessor",
 		"accessors.DictionaryInfoAccessor",
