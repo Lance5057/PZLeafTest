@@ -10,6 +10,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.lance5057.ExampleMod;
+import com.lance5057.mixin.accessors.InventoryItemFactoryAccessor;
+
 import zombie.GameWindow;
 import zombie.characters.IsoGameCharacter;
 import zombie.inventory.InventoryItem;
@@ -73,6 +76,8 @@ public abstract class HandWeaponMixin extends InventoryItem {
 
 	@Inject(method = "load", at = @At("HEAD"), cancellable = true)
 	public void load(ByteBuffer input, int worldVersion, CallbackInfo ci) throws IOException {
+		ExampleMod.LOGGER.println("loadin a handweapon");
+
 		this.clearAllWeaponParts();
 		super.load(input, worldVersion);
 		this.maxRange = 1.0F;
@@ -140,7 +145,7 @@ public abstract class HandWeaponMixin extends InventoryItem {
 				byte count = input.get();
 
 				for (byte b = 0; b < count; b++) {
-					InventoryItem item = InventoryItemFactory.CreateItem(input.getShort());
+					InventoryItem item = InventoryItemFactoryAccessor.CreateItemInvoker(input.getInt());
 					input.get();
 					item.load(input, worldVersion);
 					if (item instanceof WeaponPart weaponPart) {
@@ -192,7 +197,8 @@ public abstract class HandWeaponMixin extends InventoryItem {
 				byte count = input.get();
 
 				for (byte b = 0; b < count; b++) {
-					if (InventoryItemFactory.CreateItem(input.getShort()) instanceof WeaponPart weaponPart) {
+					if (InventoryItemFactoryAccessor
+							.CreateItemInvoker(input.getInt()) instanceof WeaponPart weaponPart) {
 						this.attachWeaponPart(null, weaponPart, false);
 					}
 				}
@@ -266,16 +272,16 @@ public abstract class HandWeaponMixin extends InventoryItem {
 	@Shadow
 	protected abstract void setMaxRange(float float1);
 
-	@Shadow
-	public abstract Item getScriptItem();
+//	@Shadow
+//	public abstract Item getScriptItem();
 
 	@Shadow
 	public abstract void clearAllWeaponParts();
 
-	@Shadow
-	public abstract void getloadInvoker(ByteBuffer input, int worldVersion);
-
-	@Shadow
-	public abstract void clearAllWeaponPartsInvoker();
+//	@Shadow
+//	public abstract void getloadInvoker(ByteBuffer input, int worldVersion);
+//
+//	@Shadow
+//	public abstract void clearAllWeaponParts();
 
 }

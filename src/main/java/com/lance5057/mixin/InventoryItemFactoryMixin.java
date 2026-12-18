@@ -26,7 +26,7 @@ public class InventoryItemFactoryMixin {
 				InventoryItem item = InventoryItemFactoryAccessor.createItemInternalInvoker(itemType, 1.0F, false, false);
 				if (item != null) {
 					ci.setReturnValue(item);
-					ci.cancel();
+					return;
 				}
 
 				DebugLog.log("InventoryItemFactory.CreateItem() unknown item type \""
@@ -44,6 +44,5 @@ public class InventoryItemFactoryMixin {
 		}
 
 		ci.setReturnValue(null);
-		ci.cancel();
 	}
 }

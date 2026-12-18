@@ -3,6 +3,7 @@ package com.lance5057;
 import java.util.List;
 import java.util.Set;
 
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
@@ -68,6 +69,30 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		if (targetClassName.equals("zombie.inventory.InventoryItem")) {
 			doInventoryItem(targetClass);
 		}
+
+		if (targetClassName.equals("zombie.network.fields.PlayerItem")) {
+			doPlayerItem(targetClass);
+		}
+	}
+
+	private void doPlayerItem(ClassNode targetClass) {
+		if (targetClass.superName.equals("zombie/network/fields/IDShort")) {
+			targetClass.superName = "zombie/network/fields/IDInteger";
+			ExampleMod.LOGGER.println("PlayerItem super changed to IDInteger!");
+		}
+
+		for (MethodNode m : targetClass.methods) {
+			for (AbstractInsnNode f : m.instructions) {
+				if (f instanceof MethodInsnNode node) {
+					if (node.getOpcode() == Opcodes.INVOKESPECIAL) {
+						if (node.owner.equals("zombie/network/fields/IDShort")) {
+							node.owner = "zombie/network/fields/IDInteger";
+						}
+					}
+				}
+			}
+		}
+
 	}
 
 	private void doInventoryItem(ClassNode targetClass) {
