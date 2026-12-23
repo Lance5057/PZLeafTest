@@ -108,8 +108,8 @@ public class DictionaryInfoMixin {
 		bb.put(bits);
 		bb.position(positionEnd);
 
-		ExampleMod.LOGGER.println("Saving - " + ((DictionaryInfo<?>) (Object) this).ToString());
-		ExampleMod.LOGGER.println(bb.toString());
+//		ExampleMod.LOGGER.println("Saving - " + ((DictionaryInfo<?>) (Object) this).ToString());
+//		ExampleMod.LOGGER.println(bb.toString());
 
 		ci.cancel();
 	}
@@ -152,8 +152,8 @@ public class DictionaryInfoMixin {
 			}
 		}
 
-		ExampleMod.LOGGER.println("Loading - " + ((DictionaryInfo<?>) (Object) this).ToString());
-		ExampleMod.LOGGER.println(bb.toString());
+//		ExampleMod.LOGGER.println("Loading - " + ((DictionaryInfo<?>) (Object) this).ToString());
+//		ExampleMod.LOGGER.println(bb.toString());
 
 		ci.cancel();
 	}

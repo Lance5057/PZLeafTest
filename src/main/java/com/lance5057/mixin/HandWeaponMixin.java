@@ -76,7 +76,7 @@ public abstract class HandWeaponMixin extends InventoryItem {
 
 	@Inject(method = "load", at = @At("HEAD"), cancellable = true)
 	public void load(ByteBuffer input, int worldVersion, CallbackInfo ci) throws IOException {
-		ExampleMod.LOGGER.println("loadin a handweapon");
+//		ExampleMod.LOGGER.println("loadin a handweapon");
 
 		this.clearAllWeaponParts();
 		super.load(input, worldVersion);

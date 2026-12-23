@@ -4,7 +4,6 @@
     "compatibilityLevel": "JAVA_25",
 	"plugin": "com.lance5057.ConfigPlugin",
     "mixins": [
-		"ExampleMixin",
 		"DictionaryDataMixin",
 		"DictionaryInfoMixin",
 		"InventoryItemMixin",

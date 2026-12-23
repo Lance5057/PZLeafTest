@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.lance5057.ExampleMod;
 import com.lance5057.mixin.accessors.GameEntityAccessor;
 import com.lance5057.mixin.accessors.InventoryItemAccessor;
 import com.lance5057.mixin.accessors.InventoryItemFactoryAccessor;
@@ -34,7 +33,7 @@ public class InventoryItemMixin {
 	@Inject(method = "loadItem(Ljava/nio/ByteBuffer;IZLzombie/inventory/InventoryItem;)Lzombie/inventory/InventoryItem;", at = @At("HEAD"), cancellable = true)
 	private static void loadItem(ByteBuffer input, int worldVersion, boolean doSaveTypeCheck, InventoryItem i, CallbackInfoReturnable<InventoryItem> ci)
 			throws IOException {
-		ExampleMod.LOGGER.println("InventoryItem:LoadItem");
+//		ExampleMod.LOGGER.println("InventoryItem:LoadItem");
 		int dataLen = input.getInt();
 		if (dataLen > 0 && dataLen <= input.remaining()) {
 			int position = input.position();
@@ -43,7 +42,7 @@ public class InventoryItemMixin {
 			InventoryItem item = i;
 			if (item == null) {
 				item = InventoryItemFactoryAccessor.CreateItemInvoker(registryID);
-				ExampleMod.LOGGER.println("Created an Item - " + registryID);
+//				ExampleMod.LOGGER.println("Created an Item - " + registryID);
 			}
 
 			if (item != null) {
@@ -99,7 +98,7 @@ public class InventoryItemMixin {
 	@Inject(method = "save", at = @At("HEAD"), cancellable = true)
 	public void save(ByteBuffer output, boolean net, CallbackInfo ci) throws IOException {
 		InventoryItemAccessor accessor = ((InventoryItemAccessor) ((InventoryItem) (Object) this));
-		ExampleMod.LOGGER.println("Saving - " + accessor.getRegistryIdAccessor() + " : " + accessor.getNameAccessor());
+//		ExampleMod.LOGGER.println("Saving - " + accessor.getRegistryIdAccessor() + " : " + accessor.getNameAccessor());
 
 		output.putInt(accessor.getRegistryIdAccessor());
 		output.put((byte) -1);
@@ -169,7 +168,7 @@ public class InventoryItemMixin {
 			output.putInt(accessor.getExtraItemsAccessor().size());
 
 			for (int i = 0; i < accessor.getExtraItemsAccessor().size(); i++) {
-				output.putShort(WorldDictionary.getItemRegistryID(accessor.getExtraItemsAccessor().get(i)));
+				output.putInt(WorldDictionaryAccessor.getItemRegistryIDInvoker(accessor.getExtraItemsAccessor().get(i)));
 			}
 		}
 

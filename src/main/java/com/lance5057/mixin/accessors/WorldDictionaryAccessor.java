@@ -17,4 +17,9 @@ public interface WorldDictionaryAccessor {
 	public static ItemInfo getItemInfoFromIDInvoker(int registryID) {
 		throw new AssertionError();
 	}
+	
+	@Invoker("getItemRegistryID")
+	public static int getItemRegistryIDInvoker(String fullType) {
+		throw new AssertionError();
+	}
 }

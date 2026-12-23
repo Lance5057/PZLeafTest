@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.lance5057.ExampleMod;
 import com.lance5057.mixin.accessors.DictionaryDataAccessor;
 import com.lance5057.mixin.accessors.DictionaryInfoAccessor;
 import com.lance5057.mixin.accessors.GameEntityScriptAccessor;
@@ -22,6 +22,8 @@ import com.lance5057.mixin.accessors.ScriptsDictionaryAccessor;
 import com.lance5057.mixin.accessors.StringDictionaryAccessor;
 
 import zombie.GameWindow;
+import zombie.core.Core;
+import zombie.debug.DebugLog;
 import zombie.scripting.ScriptManager;
 import zombie.scripting.entity.GameEntityScript;
 import zombie.world.DictionaryData;
@@ -60,25 +62,40 @@ public abstract class DictionaryDataMixin {
 	@Shadow
 	protected Map<Byte, String> objectIdToNameMap;
 
+	@Inject(method = "getItemRegistryID", at = @At("HEAD"), cancellable = true)
+	protected final void getItemRegistryID(String fullType, CallbackInfoReturnable<Integer> ci) {
+		ItemInfo info = this.itemTypeToInfoMap.get(fullType);
+		if (info != null) {
+			ci.setReturnValue(((DictionaryInfoAccessor) info).getRegistryIdAccessor());
+			return;
+		}
+
+		if (Core.debug) {
+			DebugLog.log("WARNING: Cannot get registry id for item: " + fullType);
+		}
+
+		ci.setReturnValue(-1);
+	}
+
 	@Inject(method = "getDictionaryMods", at = @At("HEAD"), cancellable = true)
 	protected final void getDictionaryMods(List<String> list, CallbackInfo ci) {
-		ExampleMod.LOGGER.println("DictionaryData$getDictionaryMods!");
+//		ExampleMod.LOGGER.println("DictionaryData$getDictionaryMods!");
 		list.clear();
 
 		for (Entry<Integer, ItemInfo> entry : this.itemIdToInfoMap.entrySet()) {
 			if (!list.contains(entry.getValue().getModID())) {
 				list.add(entry.getValue().getModID());
-				ExampleMod.LOGGER.println(entry.getValue().getModID());
+//				ExampleMod.LOGGER.println(entry.getValue().getModID());
 			}
 
 			if (entry.getValue().getModOverrides() != null) {
 				List<String> s = entry.getValue().getModOverrides();
-				ExampleMod.LOGGER.println(entry.getValue().getModOverrides());
+//				ExampleMod.LOGGER.println(entry.getValue().getModOverrides());
 
 				for (int i = 0; i < s.size(); i++) {
 					if (!list.contains(s.get(i))) {
 						list.add(s.get(i));
-						ExampleMod.LOGGER.println(s.get(i));
+//						ExampleMod.LOGGER.println(s.get(i));
 					}
 				}
 			}
@@ -105,7 +122,7 @@ public abstract class DictionaryDataMixin {
 
 	@Inject(method = "loadFromByteBuffer", at = @At("HEAD"), cancellable = true)
 	protected void loadFromByteBuffer(ByteBuffer bb, CallbackInfo ci) throws IOException {
-		ExampleMod.LOGGER.println("loadFromByteBuffer!");
+//		ExampleMod.LOGGER.println("loadFromByteBuffer!");
 		int version = bb.getInt();
 		((DictionaryDataAccessor) this).setNextInfoId(bb.getInt());
 		this.mextObjectNameId = bb.get();
@@ -175,7 +192,7 @@ public abstract class DictionaryDataMixin {
 	@Inject(method = "parseInfoLoadList", at = @At("HEAD"), cancellable = true)
 	protected <T extends DictionaryInfo<?>> void parseInfoLoadList(Map<String, T> infoLoadList, CallbackInfo ci)
 			throws WorldDictionaryException {
-		ExampleMod.LOGGER.println("parseInfoLoadList");
+//		ExampleMod.LOGGER.println("parseInfoLoadList");
 		DictionaryDataAccessor thisAccessor = ((DictionaryDataAccessor) ((DictionaryData) (Object) this));
 
 		for (Entry<String, T> entry : infoLoadList.entrySet()) {
@@ -248,7 +265,7 @@ public abstract class DictionaryDataMixin {
 	@Inject(method = "parseCurrentInfoSet(Ljava/util/Map;)V", at = @At("HEAD"), cancellable = true)
 	protected <T extends DictionaryInfo<?>> void parseCurrentInfoSet(Map<String, T> infoLoadList, CallbackInfo ci)
 			throws WorldDictionaryException {
-		ExampleMod.LOGGER.println("parseCurrentInfoSet");
+//		ExampleMod.LOGGER.println("parseCurrentInfoSet");
 		for (Entry<String, T> entry : infoLoadList.entrySet()) {
 			DictionaryInfo<?> info = entry.getValue();
 			DictionaryInfoAccessor infoAccessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) info));
@@ -302,7 +319,7 @@ public abstract class DictionaryDataMixin {
 
 	@Inject(method = "saveToByteBuffer", at = @At("HEAD"), cancellable = true)
 	protected void saveToByteBuffer(ByteBuffer bb, CallbackInfo ci) throws IOException {
-		ExampleMod.LOGGER.println("saveToByteBuffer");
+//		ExampleMod.LOGGER.println("saveToByteBuffer");
 //		DictionaryDataAccessor accessor = ((DictionaryDataAccessor) ((DictionaryData) (Object) this));
 
 		bb.putInt(1);

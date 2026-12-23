@@ -176,7 +176,8 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 
 					for (AbstractInsnNode f : m.instructions) {
 						if (f instanceof MethodInsnNode me) {
-							me.desc = "(Ljava/lang/String;)I";
+							if (me.desc.equals("(Ljava/lang/String;)S"))
+								me.desc = "(Ljava/lang/String;)I";
 						}
 					}
 
@@ -272,9 +273,23 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 				f.desc = "I";
 				ExampleMod.LOGGER.println("DictionaryData:nextInfoId - short -> int");
 			}
+
 		}
 
 		for (MethodNode m : targetClass.methods) {
+			if (m.name.equals("getItemRegistryID"))
+				if (m.desc.equals("(Ljava/lang/String;)S")) {
+					m.desc = "(Ljava/lang/String;)I";
+
+					for (AbstractInsnNode f : m.instructions) {
+						if (f instanceof MethodInsnNode me) {
+							if (me.desc.equals("(Ljava/lang/String;)S"))
+								me.desc = "(Ljava/lang/String;)I";
+						}
+					}
+
+					ExampleMod.LOGGER.println("WorldDictionary:getItemRegistryID args patched");
+				}
 
 			if (m.name.equals("getItemTypeFromID") && m.desc.equals("(S)Ljava/lang/String;")) {
 				m.desc = "(I)Ljava/lang/String;";
