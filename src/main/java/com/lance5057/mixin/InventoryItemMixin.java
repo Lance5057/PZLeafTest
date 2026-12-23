@@ -99,6 +99,7 @@ public class InventoryItemMixin {
 	@Inject(method = "save", at = @At("HEAD"), cancellable = true)
 	public void save(ByteBuffer output, boolean net, CallbackInfo ci) throws IOException {
 		InventoryItemAccessor accessor = ((InventoryItemAccessor) ((InventoryItem) (Object) this));
+		ExampleMod.LOGGER.println("Saving - " + accessor.getRegistryIdAccessor() + " : " + accessor.getNameAccessor());
 
 		output.putInt(accessor.getRegistryIdAccessor());
 		output.put((byte) -1);

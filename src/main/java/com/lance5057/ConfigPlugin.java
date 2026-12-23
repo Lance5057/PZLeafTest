@@ -89,6 +89,17 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 							node.owner = "zombie/network/fields/IDInteger";
 						}
 					}
+
+					if (node.name.equals("setID"))
+						if (node.desc.equals("(S)V")) {
+							node.desc = "(I)V";
+						}
+
+					if (node.name.equals("getID"))
+						if (node.desc.equals("()S")) {
+							node.desc = "()I";
+						}
+
 				}
 			}
 		}
@@ -110,7 +121,18 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 						node.desc = "I";
 					}
 				}
+
+				if (m.name.equals("DoTooltipEmbedded")) {
+					if (f instanceof MethodInsnNode me) {
+						if (me.owner.equals("zombie/world/WorldDictionary")) {
+							if (me.name.equals("getItemInfoFromID")) {
+								me.desc = "(I)Lzombie/world/ItemInfo;";
+							}
+						}
+					}
+				}
 			}
+
 		}
 	}
 

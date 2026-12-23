@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -32,45 +33,58 @@ import zombie.world.logger.Log;
 import zombie.world.logger.WorldDictionaryLogger;
 
 @Mixin(DictionaryData.class)
-public class DictionaryDataMixin {
+public abstract class DictionaryDataMixin {
+//	@Shadow
+//	protected int nextInfoId;
 
-//	@Inject(method = "getItemInfoFromID", at = @At("RETURN"), cancellable = true)
-//	protected void getItemInfoFromID(int registeryID, CallbackInfoReturnable<ItemInfo> cir) {
-//		ExampleMod.LOGGER.println("DictionaryData$getItemInfoFromID - " + registeryID);
-	////		cir.setReturnValue(null);
-//	}
-//
-//	@Inject(method = "getItemInfoFromType", at = @At("RETURN"))
-//	protected void getItemInfoFromType(String fulltype, CallbackInfoReturnable<ItemInfo> cir) {
-//		ExampleMod.LOGGER.println("DictionaryData$getItemInfoFromType - " + fulltype);
-//		System.out.println("getItemInfoFromType - " + fulltype);
-	////		cir.setReturnValue(null);
-//	}
+	@Shadow
+	protected byte mextObjectNameId;
+
+	@Shadow
+	protected int nextSpriteNameId;
+
+	@Shadow
+	protected Map<Integer, ItemInfo> itemIdToInfoMap;
+	@Shadow
+	protected Map<String, ItemInfo> itemTypeToInfoMap;
+	@Shadow
+	protected Map<Integer, EntityInfo> entityIdToInfoMap;
+	@Shadow
+	protected Map<String, EntityInfo> entityTypeToInfoMap;
+	@Shadow
+	protected Map<String, Integer> spriteNameToIdMap;
+	@Shadow
+	protected Map<Integer, String> spriteIdToNameMap;
+	@Shadow
+	protected Map<String, Byte> objectNameToIdMap;
+	@Shadow
+	protected Map<Byte, String> objectIdToNameMap;
 
 	@Inject(method = "getDictionaryMods", at = @At("HEAD"), cancellable = true)
 	protected final void getDictionaryMods(List<String> list, CallbackInfo ci) {
 		ExampleMod.LOGGER.println("DictionaryData$getDictionaryMods!");
 		list.clear();
 
-		for (Entry<Integer, ItemInfo> entry : ((DictionaryDataAccessor) ((DictionaryData) (Object) this))
-				.getItemIdToInfoMap().entrySet()) {
+		for (Entry<Integer, ItemInfo> entry : this.itemIdToInfoMap.entrySet()) {
 			if (!list.contains(entry.getValue().getModID())) {
 				list.add(entry.getValue().getModID());
+				ExampleMod.LOGGER.println(entry.getValue().getModID());
 			}
 
 			if (entry.getValue().getModOverrides() != null) {
 				List<String> s = entry.getValue().getModOverrides();
+				ExampleMod.LOGGER.println(entry.getValue().getModOverrides());
 
 				for (int i = 0; i < s.size(); i++) {
 					if (!list.contains(s.get(i))) {
 						list.add(s.get(i));
+						ExampleMod.LOGGER.println(s.get(i));
 					}
 				}
 			}
 		}
 
-		for (Entry<Integer, EntityInfo> entry : ((DictionaryDataAccessor) ((DictionaryData) (Object) this))
-				.getEntityIdToInfoMap().entrySet()) {
+		for (Entry<Integer, EntityInfo> entry : this.entityIdToInfoMap.entrySet()) {
 			if (!list.contains(entry.getValue().getModID())) {
 				list.add(entry.getValue().getModID());
 			}
@@ -93,9 +107,9 @@ public class DictionaryDataMixin {
 	protected void loadFromByteBuffer(ByteBuffer bb, CallbackInfo ci) throws IOException {
 		ExampleMod.LOGGER.println("loadFromByteBuffer!");
 		int version = bb.getInt();
-		((DictionaryDataAccessor) ((DictionaryData) (Object) this)).setNextInfoId(bb.getInt());
-		((DictionaryDataAccessor) ((DictionaryData) (Object) this)).setMextObjectNameId(bb.get());
-		((DictionaryDataAccessor) ((DictionaryData) (Object) this)).setNextSpriteNameId(bb.getInt());
+		((DictionaryDataAccessor) this).setNextInfoId(bb.getInt());
+		this.mextObjectNameId = bb.get();
+		this.nextSpriteNameId = bb.getInt();
 		List<String> modIDs = new ArrayList<>();
 		int modIDsLen = bb.getInt();
 
@@ -114,22 +128,24 @@ public class DictionaryDataMixin {
 
 		for (int i = 0; i < itemLen; i++) {
 			ItemInfo info = new ItemInfo();
-			((DictionaryInfoAccessor) info).invokeLoad(bb, version, modIDs, modules);
-			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getItemIdToInfoMap()
-					.put((int) info.getRegistryID(), info);
-			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getItemTypeToInfoMap().put(info.getFullType(),
-					info);
+
+			DictionaryInfoAccessor eia = (DictionaryInfoAccessor) info;
+
+			eia.invokeLoad(bb, version, modIDs, modules);
+			this.itemIdToInfoMap.put(eia.getRegistryIdAccessor(), info);
+			this.itemTypeToInfoMap.put(eia.getFullTypeAccessor(), info);
 		}
 
 		int entityLen = bb.getInt();
 
 		for (int i = 0; i < entityLen; i++) {
 			EntityInfo info = new EntityInfo();
-			((DictionaryInfoAccessor) info).invokeLoad(bb, version, modIDs, modules);
-			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getEntityIdToInfoMap()
-					.put((int) info.getRegistryID(), info);
-			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getEntityTypeToInfoMap().put(info.getFullType(),
-					info);
+
+			DictionaryInfoAccessor eia = (DictionaryInfoAccessor) info;
+
+			eia.invokeLoad(bb, version, modIDs, modules);
+			this.entityIdToInfoMap.put(eia.getRegistryIdAccessor(), info);
+			this.entityTypeToInfoMap.put(eia.getFullTypeAccessor(), info);
 		}
 
 		int objLen = bb.getInt();
@@ -137,8 +153,8 @@ public class DictionaryDataMixin {
 		for (int i = 0; i < objLen; i++) {
 			byte id = bb.get();
 			String name = GameWindow.ReadString(bb);
-			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getObjectIdToNameMap().put(id, name);
-			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getObjectNameToIdMap().put(name, id);
+			this.objectIdToNameMap.put(id, name);
+			this.objectNameToIdMap.put(name, id);
 		}
 
 		int sprLen = bb.getInt();
@@ -146,8 +162,8 @@ public class DictionaryDataMixin {
 		for (int i = 0; i < sprLen; i++) {
 			int id = bb.getInt();
 			String name = GameWindow.ReadString(bb);
-			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getSpriteIdToNameMap().put(id, name);
-			((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getSpriteNameToIdMap().put(name, id);
+			this.spriteIdToNameMap.put(id, name);
+			this.spriteNameToIdMap.put(name, id);
 		}
 
 		StringDictionaryAccessor.invokeLoadFromByteBuffer(bb, version);
@@ -185,8 +201,7 @@ public class DictionaryDataMixin {
 					int i = ((DictionaryDataAccessor) ((DictionaryData) (Object) this)).getNextInfoId() + 1;
 					infoAccessor.setRegistryIdAccessor(i);
 					((DictionaryDataAccessor) ((DictionaryData) (Object) this)).setNextInfoId(i);
-					
-					
+
 					((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) info)).setIsLoadedAccessor(true);
 					if (info instanceof ItemInfo itemInfo) {
 						thisAccessor.getItemTypeToInfoMap().put(infoAccessor.getFullTypeAccessor(), itemInfo);
@@ -288,14 +303,14 @@ public class DictionaryDataMixin {
 	@Inject(method = "saveToByteBuffer", at = @At("HEAD"), cancellable = true)
 	protected void saveToByteBuffer(ByteBuffer bb, CallbackInfo ci) throws IOException {
 		ExampleMod.LOGGER.println("saveToByteBuffer");
-		DictionaryDataAccessor accessor = ((DictionaryDataAccessor) ((DictionaryData) (Object) this));
+//		DictionaryDataAccessor accessor = ((DictionaryDataAccessor) ((DictionaryData) (Object) this));
 
 		bb.putInt(1);
-		bb.putInt(accessor.getNextInfoId());
-		bb.put(accessor.getMextObjectNameId());
-		bb.putInt(accessor.getNextSpriteNameId());
+		bb.putInt(((DictionaryDataAccessor) this).getNextInfoId());
+		bb.put(this.mextObjectNameId);
+		bb.putInt(this.nextSpriteNameId);
 		List<String> modIDs = new ArrayList<>();
-		accessor.invokeGetDictionaryMods(modIDs);
+		this.getDictionaryMods(modIDs);
 		bb.putInt(modIDs.size());
 
 		for (String modid : modIDs) {
@@ -303,37 +318,37 @@ public class DictionaryDataMixin {
 		}
 
 		List<String> modules = new ArrayList<>();
-		accessor.invokeGetModuleList(modules);
+		this.getModuleList(modules);
 		bb.putInt(modules.size());
 
 		for (String module : modules) {
 			GameWindow.WriteString(bb, module);
 		}
 
-		bb.putInt(accessor.getItemIdToInfoMap().size());
+		bb.putInt(this.itemIdToInfoMap.size());
 
-		for (Entry<Integer, ItemInfo> entry : accessor.getItemIdToInfoMap().entrySet()) {
+		for (Entry<Integer, ItemInfo> entry : this.itemIdToInfoMap.entrySet()) {
 			ItemInfo info = entry.getValue();
-			((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) info)).invokeSave(bb, modIDs, modules);
+			((DictionaryInfoAccessor) info).invokeSave(bb, modIDs, modules);
 		}
 
-		bb.putInt(accessor.getEntityIdToInfoMap().size());
+		bb.putInt(this.entityIdToInfoMap.size());
 
-		for (Entry<Integer, EntityInfo> entry : accessor.getEntityIdToInfoMap().entrySet()) {
+		for (Entry<Integer, EntityInfo> entry : this.entityIdToInfoMap.entrySet()) {
 			EntityInfo info = entry.getValue();
-			((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) info)).invokeSave(bb, modIDs, modules);
+			((DictionaryInfoAccessor) info).invokeSave(bb, modIDs, modules);
 		}
 
-		bb.putInt(accessor.getObjectIdToNameMap().size());
+		bb.putInt(this.objectIdToNameMap.size());
 
-		for (Entry<Byte, String> entry : accessor.getObjectIdToNameMap().entrySet()) {
+		for (Entry<Byte, String> entry : this.objectIdToNameMap.entrySet()) {
 			bb.put(entry.getKey());
 			GameWindow.WriteString(bb, entry.getValue());
 		}
 
-		bb.putInt(accessor.getSpriteIdToNameMap().size());
+		bb.putInt(this.spriteIdToNameMap.size());
 
-		for (Entry<Integer, String> entry : accessor.getSpriteIdToNameMap().entrySet()) {
+		for (Entry<Integer, String> entry : this.spriteIdToNameMap.entrySet()) {
 			bb.putInt(entry.getKey());
 			GameWindow.WriteString(bb, entry.getValue());
 		}
@@ -344,4 +359,9 @@ public class DictionaryDataMixin {
 		ci.cancel();
 	}
 
+	@Shadow
+	public abstract void getDictionaryMods(List<String> modIDs);
+
+	@Shadow
+	public abstract void getModuleList(List<String> modules);
 }

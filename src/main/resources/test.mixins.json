@@ -21,7 +21,9 @@
 		"accessors.GameEntityScriptAccessor",
 		"accessors.InventoryItemAccessor",
 		"accessors.InventoryItemFactoryAccessor",
-		"accessors.WorldDictionaryAccessor"
+		"accessors.WorldDictionaryAccessor",
+		"accessors.PlayerItemAccessor",
+		"accessors.IDIntegerAccessor"
     ],
     "injectors": {
         "defaultRequire": 1

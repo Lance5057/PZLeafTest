@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -14,65 +15,89 @@ import com.lance5057.mixin.accessors.DictionaryInfoAccessor;
 
 import zombie.GameWindow;
 import zombie.core.utils.Bits;
+import zombie.scripting.entity.GameEntityScript;
 import zombie.world.DictionaryInfo;
 
 @Mixin(DictionaryInfo.class)
 public class DictionaryInfoMixin {
+	@Shadow
+	protected String name;
+	@Shadow
+	protected String moduleName;
+	@Shadow
+	protected String fullType;
+//	@Shadow
+//	protected int registryId;
+	@Shadow
+	protected boolean existsAsVanilla;
+	@Shadow
+	protected boolean isModded;
+	@Shadow
+	protected String modId;
+	@Shadow
+	protected boolean obsolete;
+	@Shadow
+	protected boolean removed;
+	@Shadow
+	protected boolean isLoaded;
+	@Shadow
+	protected List<String> modOverrides;
+	@Shadow
+	protected GameEntityScript entityScript;
+
 	@Inject(method = "save", at = @At("HEAD"), cancellable = true)
 	protected void save(ByteBuffer bb, List<String> modIDs, List<String> modules, CallbackInfo ci) {
-//		ExampleMod.LOGGER.println("save");
-		DictionaryInfoAccessor accessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) this));
 
-//		ExampleMod.LOGGER.println(accessor.getRegistryIdAccessor());
+		DictionaryInfoAccessor accessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) this));
 		bb.putInt(accessor.getRegistryIdAccessor());
 		if (modules.size() > 127) {
-			bb.putShort((short) modules.indexOf(accessor.getModuleNameAccessor()));
+			bb.putShort((short) modules.indexOf(this.moduleName));
 		} else {
-			bb.put((byte) modules.indexOf(accessor.getModuleNameAccessor()));
+			bb.put((byte) modules.indexOf(this.moduleName));
 		}
 
-		GameWindow.WriteString(bb, accessor.getNameAccessor());
+		GameWindow.WriteString(bb, this.name);
 		byte bits = 0;
 		int positionBits = bb.position();
 		bb.put((byte) 0);
-		if (accessor.getIsModdedAccessor()) {
+		if (this.isModded) {
 			bits = Bits.addFlags(bits, 1);
 			if (modIDs.size() > 127) {
-				bb.putShort((short) modIDs.indexOf(accessor.getModIdAccessor()));
+				bb.putShort((short) modIDs.indexOf(this.modId));
 			} else {
-				bb.put((byte) modIDs.indexOf(accessor.getModIdAccessor()));
+				bb.put((byte) modIDs.indexOf(this.modId));
 			}
 		}
 
-		if (accessor.getExistsAsVanillaAccessor()) {
+		if (this.existsAsVanilla) {
 			bits = Bits.addFlags(bits, 2);
 		}
 
-		if (accessor.getObsoleteAccessor()) {
+		if (this.obsolete) {
 			bits = Bits.addFlags(bits, 4);
 		}
 
-		if (accessor.getRemovedAccessor()) {
+		if (this.removed) {
 			bits = Bits.addFlags(bits, 8);
 		}
 
-		if (accessor.getModOverridesAccessor() != null) {
+		if (this.modOverrides != null) {
 			bits = Bits.addFlags(bits, 16);
-			if (accessor.getModOverridesAccessor().size() == 1) {
+			if (this.modOverrides.size() == 1) {
 				if (modIDs.size() > 127) {
-					bb.putShort((short) modIDs.indexOf(accessor.getModOverridesAccessor().get(0)));
+					bb.putShort((short) modIDs.indexOf(this.modOverrides.getFirst()));
 				} else {
-					bb.put((byte) modIDs.indexOf(accessor.getModOverridesAccessor().get(0)));
+					bb.put((byte) modIDs.indexOf(this.modOverrides.getFirst()));
 				}
 			} else {
 				bits = Bits.addFlags(bits, 32);
-				bb.put((byte) accessor.getModOverridesAccessor().size());
+				bb.put((byte) this.modOverrides.size());
 
-				for (int i = 0; i < accessor.getModOverridesAccessor().size(); i++) {
+				for (int i = 0; i < this.modOverrides.size(); i++) {
 					if (modIDs.size() > 127) {
-						bb.putShort((short) modIDs.indexOf(accessor.getModOverridesAccessor().get(i)));
+						bb.putShort((short) modIDs.indexOf(this.modOverrides.get(i)));
 					} else {
-						bb.put((byte) modIDs.indexOf(accessor.getModOverridesAccessor().get(i)));
+						bb.put((byte) modIDs.indexOf(this.modOverrides.get(i)));
 					}
 				}
 			}
@@ -83,6 +108,9 @@ public class DictionaryInfoMixin {
 		bb.put(bits);
 		bb.position(positionEnd);
 
+		ExampleMod.LOGGER.println("Saving - " + ((DictionaryInfo<?>) (Object) this).ToString());
+		ExampleMod.LOGGER.println(bb.toString());
+
 		ci.cancel();
 	}
 
@@ -92,37 +120,40 @@ public class DictionaryInfoMixin {
 		DictionaryInfoAccessor accessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) this));
 
 		accessor.setRegistryIdAccessor(bb.getInt());
-		accessor.setModuleNameAccessor(modules.get(modules.size() > 127 ? bb.getShort() : bb.get()));
-		accessor.setModuleNameAccessor(GameWindow.ReadString(bb));
-		accessor.setFullTypeAccessor(accessor.getModuleNameAccessor() + "." + accessor.getNameAccessor());
+		this.moduleName = modules.get(modules.size() > 127 ? bb.getShort() : bb.get());
+		this.name = GameWindow.ReadString(bb);
+		this.fullType = this.moduleName + "." + this.name;
 		byte bits = bb.get();
 		if (Bits.hasFlags(bits, 1)) {
-			accessor.setModIdAccessor(modIDs.get(modIDs.size() > 127 ? bb.getShort() : bb.get()));
-			accessor.setIsModdedAccessor(true);
+			this.modId = modIDs.get(modIDs.size() > 127 ? bb.getShort() : bb.get());
+			this.isModded = true;
 		} else {
-			accessor.setModIdAccessor("pz-vanilla");
-			accessor.setIsModdedAccessor(false);
+			this.modId = "pz-vanilla";
+			this.isModded = false;
 		}
 
-		accessor.setExistsAsVanillaAccessor(Bits.hasFlags(bits, 2));
-		accessor.setObsoleteAccessor(Bits.hasFlags(bits, 4));
-		accessor.setRemovedAccessor(Bits.hasFlags(bits, 8));
+		this.existsAsVanilla = Bits.hasFlags(bits, 2);
+		this.obsolete = Bits.hasFlags(bits, 4);
+		this.removed = Bits.hasFlags(bits, 8);
 		if (Bits.hasFlags(bits, 16)) {
-			if (accessor.getModOverridesAccessor() == null) {
-				accessor.setModOverridesAccessor(new ArrayList<>());
+			if (this.modOverrides == null) {
+				this.modOverrides = new ArrayList<>();
 			}
 
-			accessor.getModOverridesAccessor().clear();
+			this.modOverrides.clear();
 			if (!Bits.hasFlags(bits, 32)) {
-				accessor.getModOverridesAccessor().add(modIDs.get(modIDs.size() > 127 ? bb.getShort() : bb.get()));
+				this.modOverrides.add(modIDs.get(modIDs.size() > 127 ? bb.getShort() : bb.get()));
 			} else {
 				int count = bb.get();
 
 				for (int i = 0; i < count; i++) {
-					accessor.getModOverridesAccessor().add(modIDs.get(modIDs.size() > 127 ? bb.getShort() : bb.get()));
+					this.modOverrides.add(modIDs.get(modIDs.size() > 127 ? bb.getShort() : bb.get()));
 				}
 			}
 		}
+
+		ExampleMod.LOGGER.println("Loading - " + ((DictionaryInfo<?>) (Object) this).ToString());
+		ExampleMod.LOGGER.println(bb.toString());
 
 		ci.cancel();
 	}
