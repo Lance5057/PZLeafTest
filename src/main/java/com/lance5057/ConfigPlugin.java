@@ -43,24 +43,10 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		// TODO Auto-generated method stub
 		return null;
 	}
-	
-//	private void debugFile(String message) {
-//	    try {
-//	        java.nio.file.Files.writeString(
-//	            java.nio.file.Path.of("/tmp/pz-asm-debug.txt"),
-//	            message + "\n",
-//	            java.nio.file.StandardOpenOption.CREATE,
-//	            java.nio.file.StandardOpenOption.APPEND
-//	        );
-//	    } catch (Exception e) {
-//	        e.printStackTrace();
-//	    }
-//	}
 
 	@Override
 	public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-//		debugFile("preApply");
-		
+
 		if (targetClassName.equals("zombie.world.DictionaryData")) {
 			doDictionaryData(targetClass);
 		}
@@ -96,9 +82,6 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 					if (node.name.equals("getRegistry_id")) {
 						if (node.desc.equals("()S")) {
 							node.desc = "()I";
-							
-//							debugFile(node.owner + "$" + node.name + " short -> int");
-//							ExampleMod.LOGGER.println();
 						}
 					}
 				}
@@ -141,7 +124,6 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		for (FieldNode f : targetClass.fields) {
 			if (f.name.equals("registryId") && f.desc.endsWith("S")) {
 				f.desc = "I";
-//				debugFile("InventoryItem:registryId - short -> int");
 			}
 		}
 
