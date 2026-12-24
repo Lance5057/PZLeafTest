@@ -229,6 +229,9 @@ public interface InventoryItemAccessor {
 //	final String alternateModelName = null;
 	@Accessor("registryId")
 	public int getRegistryIdAccessor();
+	
+//	@Accessor("registryId")
+//	public void setRegistryIdAccessor(int id);
 
 	@Accessor("worldScale")
 	public float getWorldScaleAccessor();

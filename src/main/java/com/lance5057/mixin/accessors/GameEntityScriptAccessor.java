@@ -9,4 +9,7 @@ import zombie.scripting.entity.GameEntityScript;
 public interface GameEntityScriptAccessor {
 	@Invoker("setRegistry_id")
 	public void invokeSetRegistry_id(int id);
+	
+	@Invoker("getRegistry_id")
+	public int invokeGetRegistry_id();
 }

@@ -49,7 +49,9 @@ public class DictionaryInfoMixin {
 	protected void save(ByteBuffer bb, List<String> modIDs, List<String> modules, CallbackInfo ci) {
 
 		DictionaryInfoAccessor accessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) this));
-		bb.putInt(accessor.getRegistryIdAccessor());
+		int rid = accessor.getRegistryIdAccessor();
+		ExampleMod.LOGGER.println("DictionaryInfo$save: Saving ID: " + rid + " - " + this.name);
+		bb.putInt(rid);
 		if (modules.size() > 127) {
 			bb.putShort((short) modules.indexOf(this.moduleName));
 		} else {
@@ -119,7 +121,10 @@ public class DictionaryInfoMixin {
 //		ExampleMod.LOGGER.println("load");
 		DictionaryInfoAccessor accessor = ((DictionaryInfoAccessor) ((DictionaryInfo<?>) (Object) this));
 
-		accessor.setRegistryIdAccessor(bb.getInt());
+		int rid = bb.getInt();
+		accessor.setRegistryIdAccessor(rid);
+
+		ExampleMod.LOGGER.println("DictionaryInfo$save: Loading ID: " + rid);
 		this.moduleName = modules.get(modules.size() > 127 ? bb.getShort() : bb.get());
 		this.name = GameWindow.ReadString(bb);
 		this.fullType = this.moduleName + "." + this.name;
@@ -152,8 +157,8 @@ public class DictionaryInfoMixin {
 			}
 		}
 
-//		ExampleMod.LOGGER.println("Loading - " + ((DictionaryInfo<?>) (Object) this).ToString());
-//		ExampleMod.LOGGER.println(bb.toString());
+		ExampleMod.LOGGER.println("Loading - " + ((DictionaryInfo<?>) (Object) this).ToString());
+		ExampleMod.LOGGER.println(bb.toString());
 
 		ci.cancel();
 	}

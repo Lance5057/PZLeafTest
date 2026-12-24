@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.lance5057.ExampleMod;
 import com.lance5057.mixin.accessors.DictionaryDataAccessor;
 import com.lance5057.mixin.accessors.DictionaryInfoAccessor;
 import com.lance5057.mixin.accessors.GameEntityScriptAccessor;
@@ -122,9 +123,11 @@ public abstract class DictionaryDataMixin {
 
 	@Inject(method = "loadFromByteBuffer", at = @At("HEAD"), cancellable = true)
 	protected void loadFromByteBuffer(ByteBuffer bb, CallbackInfo ci) throws IOException {
-//		ExampleMod.LOGGER.println("loadFromByteBuffer!");
+//		
 		int version = bb.getInt();
+		ExampleMod.LOGGER.println("loadFromByteBuffer ID: " + bb);
 		((DictionaryDataAccessor) this).setNextInfoId(bb.getInt());
+		
 		this.mextObjectNameId = bb.get();
 		this.nextSpriteNameId = bb.getInt();
 		List<String> modIDs = new ArrayList<>();
@@ -375,6 +378,23 @@ public abstract class DictionaryDataMixin {
 
 		ci.cancel();
 	}
+	
+//	@Inject(method = "reset", at = @At("HEAD"), cancellable = true)
+//	protected void reset(CallbackInfo ci) {
+//		ExampleMod.LOGGER.println("Aw lawd we resettin");
+//		((DictionaryDataAccessor)this).setNextInfoId(Short.MAX_VALUE);
+//		this.nextSpriteNameId = 0;
+//		this.mextObjectNameId = 0;
+//		this.itemIdToInfoMap.clear();
+//		this.itemTypeToInfoMap.clear();
+//		this.entityIdToInfoMap.clear();
+//		this.entityTypeToInfoMap.clear();
+//		this.objectIdToNameMap.clear();
+//		this.objectNameToIdMap.clear();
+//		this.spriteIdToNameMap.clear();
+//		this.spriteNameToIdMap.clear();
+//		ci.cancel();
+//	}
 
 	@Shadow
 	public abstract void getDictionaryMods(List<String> modIDs);

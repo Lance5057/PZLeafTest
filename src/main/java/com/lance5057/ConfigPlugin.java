@@ -43,9 +43,24 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		// TODO Auto-generated method stub
 		return null;
 	}
+	
+//	private void debugFile(String message) {
+//	    try {
+//	        java.nio.file.Files.writeString(
+//	            java.nio.file.Path.of("/tmp/pz-asm-debug.txt"),
+//	            message + "\n",
+//	            java.nio.file.StandardOpenOption.CREATE,
+//	            java.nio.file.StandardOpenOption.APPEND
+//	        );
+//	    } catch (Exception e) {
+//	        e.printStackTrace();
+//	    }
+//	}
 
 	@Override
 	public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+//		debugFile("preApply");
+		
 		if (targetClassName.equals("zombie.world.DictionaryData")) {
 			doDictionaryData(targetClass);
 		}
@@ -67,11 +82,27 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		}
 
 		if (targetClassName.equals("zombie.inventory.InventoryItem")) {
+//			debugFile("doInventoryItem");
 			doInventoryItem(targetClass);
 		}
 
 		if (targetClassName.equals("zombie.network.fields.PlayerItem")) {
 			doPlayerItem(targetClass);
+		}
+
+		for (MethodNode m : targetClass.methods) {
+			for (AbstractInsnNode f : m.instructions) {
+				if (f instanceof MethodInsnNode node) {
+					if (node.name.equals("getRegistry_id")) {
+						if (node.desc.equals("()S")) {
+							node.desc = "()I";
+							
+//							debugFile(node.owner + "$" + node.name + " short -> int");
+//							ExampleMod.LOGGER.println();
+						}
+					}
+				}
+			}
 		}
 	}
 
@@ -110,7 +141,7 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 		for (FieldNode f : targetClass.fields) {
 			if (f.name.equals("registryId") && f.desc.endsWith("S")) {
 				f.desc = "I";
-//				ExampleMod.LOGGER.println("InventoryItem:registryId - short -> int");
+//				debugFile("InventoryItem:registryId - short -> int");
 			}
 		}
 
@@ -234,6 +265,12 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 					m.desc = "(I)V";
 					ExampleMod.LOGGER.println("GameEntityScript:setRegistry_id return type patched");
 				}
+
+			if (m.name.equals("getRegistry_id"))
+				if (m.desc.equals("()S")) {
+					m.desc = "()I";
+					ExampleMod.LOGGER.println("GameEntityScript:getRegistry_id return type patched");
+				}
 		}
 	}
 
@@ -271,6 +308,7 @@ public class ConfigPlugin implements IMixinConfigPlugin {
 			}
 			if (f.name.equals("nextInfoId")) {
 				f.desc = "I";
+
 				ExampleMod.LOGGER.println("DictionaryData:nextInfoId - short -> int");
 			}
 
